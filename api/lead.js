@@ -3,9 +3,13 @@ const {
   getClientIp,
   readRequestBody,
   safeJsonParse,
+  isAllowedOrigin,
   isRateLimited,
+  isRateLimitedDurable,
   isDuplicate,
+  isDuplicateDurable,
   rememberLead,
+  rememberLeadDurable,
   cleanupCaches,
   validateLead,
   escapeHtml,
@@ -24,6 +28,44 @@ const { isSyncConfigured, createJobberRequest } = require('../lib/jobber-client'
 // Tom confirmed this recipient on October 2, 2026. Old destination env vars
 // cannot redirect inquiries to a webhook or another mailbox.
 const LEAD_RECIPIENT = 'tsmith@flooringhubnc.com';
+const OUTBOUND_TIMEOUT_MS = 8000;
+
+async function verifyTurnstile(token, clientIp) {
+  const secret = (process.env.TURNSTILE_SECRET_KEY || '').trim();
+  if (!secret) {
+    return { ok: true, skipped: true };
+  }
+  const cleanToken = typeof token === 'string' ? token.trim() : '';
+  if (!cleanToken) {
+    return { ok: false, message: 'Please complete the spam check and try again.' };
+  }
+
+  const params = new URLSearchParams();
+  params.set('secret', secret);
+  params.set('response', cleanToken);
+  if (clientIp && clientIp !== 'unknown') {
+    params.set('remoteip', clientIp);
+  }
+
+  try {
+    const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString(),
+      signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS)
+    });
+    if (!response.ok) {
+      return { ok: false, message: 'Spam check could not be verified. Please try again.' };
+    }
+    const result = await response.json();
+    if (!result || result.success !== true) {
+      return { ok: false, message: 'Spam check expired or failed. Please try again.' };
+    }
+    return { ok: true };
+  } catch (_err) {
+    return { ok: false, message: 'Spam check timed out. Please try again.' };
+  }
+}
 
 async function sendEmail(payload) {
   const apiKey = process.env.RESEND_API_KEY;
@@ -52,9 +94,11 @@ async function sendEmail(payload) {
     body: JSON.stringify({
       from: fromEmail,
       to: [toEmail],
+      reply_to: payload.email,
       subject: `New Flooring Hub Lead: ${subjectService}`,
       html: `<p><strong>Name:</strong> ${safeFirstName} ${safeLastName}</p><p><strong>Email:</strong> ${safeEmail}</p><p><strong>Phone:</strong> ${safePhone}</p><p><strong>Service:</strong> ${safeService}</p><p><strong>Project details:</strong> ${safeDetails}</p><p><strong>UTM:</strong> ${safeUtm}</p>`
-    })
+    }),
+    signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS)
   });
 
   const responseText = await response.text();
@@ -99,7 +143,8 @@ async function postToFormSubmit(payload) {
       Referer: 'https://www.flooringhubnc.com/',
       'User-Agent': 'Mozilla/5.0 (compatible; FlooringHubLeadBot/1.0; +https://www.flooringhubnc.com)'
     },
-    body: formBody.toString()
+    body: formBody.toString(),
+    signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS)
   });
 
   const responseText = await response.text();
@@ -189,6 +234,11 @@ async function handler(req, res) {
     return jsonResponse(res, 405, { ok: false, message: 'Method not allowed.' });
   }
 
+  const origin = req.headers && req.headers.origin;
+  if (origin && !isAllowedOrigin(origin)) {
+    return jsonResponse(res, 403, { ok: false, message: 'Origin not allowed.' });
+  }
+
   try {
     const rawBody = await readRequestBody(req);
     const body = safeJsonParse(rawBody);
@@ -208,12 +258,20 @@ async function handler(req, res) {
       return jsonResponse(res, 400, { ok: false, errors, message: 'Please fix the highlighted fields and try again.' });
     }
 
-    if (isRateLimited(clientId)) {
+    const turnstileToken = body.turnstileToken || body['cf-turnstile-response'] || '';
+    const turnstileCheck = await verifyTurnstile(turnstileToken, clientId);
+    if (!turnstileCheck.ok) {
+      return jsonResponse(res, 400, { ok: false, message: turnstileCheck.message });
+    }
+
+    const rateLimited = await isRateLimitedDurable(clientId);
+    if (rateLimited) {
       return jsonResponse(res, 429, { ok: false, message: 'Too many submissions. Please wait a minute before trying again.' });
     }
 
     const dedupeKey = dedupeKeyFor(payload, clientId);
-    if (isDuplicate(dedupeKey, payload)) {
+    const duplicate = await isDuplicateDurable(dedupeKey, payload);
+    if (duplicate) {
       return jsonResponse(res, 200, publicLeadSuccess('duplicate'));
     }
 
@@ -231,7 +289,7 @@ async function handler(req, res) {
 
     // Email reached Tom, so the lead is safe: remember it before the Jobber
     // copy so a Jobber problem can never cause a duplicate email on retry.
-    rememberLead(dedupeKey, payload);
+    await rememberLeadDurable(dedupeKey, payload);
     // Awaited because Vercel may freeze the function once the response ends.
     await syncLeadToJobber(normalizedPayload);
     return jsonResponse(res, 200, publicLeadSuccess('ok'));
@@ -243,3 +301,4 @@ async function handler(req, res) {
 module.exports = handler;
 module.exports.deliverLead = deliverLead;
 module.exports.syncLeadToJobber = syncLeadToJobber;
+module.exports.verifyTurnstile = verifyTurnstile;

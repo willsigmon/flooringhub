@@ -1,11 +1,10 @@
 /**
  * Jobber OAuth callback.
  *
- * Jobber redirects here with ?code=...&state=... after Tom approves the
- * consent screen. We verify the state (CSRF), exchange the code for an
- * access_token + refresh_token at Jobber's token endpoint, and persist both
- * to KV. /api/lead.js emails each lead to Tom first, then uses these tokens
- * (via lib/jobber-client.js) to copy it into Jobber as a Client + Request.
+ * Requires authenticated admin session (Bearer JOBBER_ADMIN_TOKEN or signed
+ * HttpOnly fh_jobber_admin cookie), verifies HMAC-signed state, uses strict
+ * canonical SITE_URL redirect URI, optionally pins expected Jobber account ID
+ * (JOBBER_EXPECTED_ACCOUNT_ID), and stores tokens in KV.
  */
 
 const { verifyState } = require('../../../lib/jobber-state');
@@ -14,8 +13,16 @@ const {
   publicCallbackError,
   publicCallbackTokenBullet
 } = require('../../../lib/jobber-callback-public');
+const {
+  isAuthenticatedAdmin,
+  getCanonicalSiteOrigin,
+  resolveCanonicalRedirectUri,
+  timingSafeStringEqual
+} = require('../../../lib/jobber-admin-auth');
 
 const JOBBER_TOKEN_URL = 'https://api.getjobber.com/api/oauth/token';
+const JOBBER_GRAPHQL_URL = 'https://api.getjobber.com/api/graphql';
+const DEFAULT_GRAPHQL_VERSION = '2025-01-20';
 
 function page(title, heading, body, accentColor = '#1C1C1E') {
   return [
@@ -29,7 +36,7 @@ function page(title, heading, body, accentColor = '#1C1C1E') {
     'max-width:640px;margin:64px auto;padding:24px;line-height:1.6;color:#1C1C1E;',
     'background:#F7F4EC}',
     `h1{color:${accentColor};margin:0 0 16px;font-weight:600}`,
-    'a{color:#A89060}',
+    'a{color:#7A6640}',
     'code{background:rgba(0,0,0,0.06);padding:2px 8px;border-radius:4px;font-size:0.92em}',
     '.card{background:#fff;border-radius:12px;padding:28px 32px;',
     'box-shadow:0 12px 40px -20px rgba(0,0,0,0.2)}',
@@ -70,9 +77,36 @@ function successPage(res, expiresInSeconds) {
   return respondHtml(res, 200, page('Jobber connected', '\u2713 Jobber connected', body, '#2E5C3A'));
 }
 
+async function verifyExpectedJobberAccount(accessToken, expectedAccountId) {
+  const res = await fetch(JOBBER_GRAPHQL_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+      'X-JOBBER-GRAPHQL-VERSION': process.env.JOBBER_GRAPHQL_VERSION || DEFAULT_GRAPHQL_VERSION
+    },
+    body: JSON.stringify({ query: '{ account { id } }' }),
+    signal: AbortSignal.timeout(6000)
+  });
+  if (!res.ok) {
+    return { ok: false, reason: 'network' };
+  }
+  const body = await res.json();
+  const actualId = body && body.data && body.data.account && body.data.account.id;
+  if (!actualId || !timingSafeStringEqual(String(actualId), expectedAccountId)) {
+    return { ok: false, reason: 'account_mismatch' };
+  }
+  return { ok: true };
+}
+
 module.exports = async (req, res) => {
-  const host = req.headers.host || 'flooringhubnc.com';
-  const url = new URL(req.url, `https://${host}`);
+  const auth = isAuthenticatedAdmin(req);
+  if (!auth.ok) {
+    return errorPage(res, 401, 'unauthorized');
+  }
+
+  const canonicalOrigin = getCanonicalSiteOrigin();
+  const url = new URL(req.url || '/api/oauth/jobber/callback', canonicalOrigin);
   const code = url.searchParams.get('code');
   const state = url.searchParams.get('state');
   const jobberError = url.searchParams.get('error');
@@ -100,8 +134,12 @@ module.exports = async (req, res) => {
 
   const clientId = process.env.JOBBER_CLIENT_ID;
   const clientSecret = process.env.JOBBER_CLIENT_SECRET;
-  const redirectUri =
-    process.env.JOBBER_REDIRECT_URI || `https://${host}/api/oauth/jobber/callback`;
+  let redirectUri;
+  try {
+    redirectUri = resolveCanonicalRedirectUri();
+  } catch (_err) {
+    return errorPage(res, 500, 'missing_config');
+  }
 
   if (!clientId || !clientSecret) {
     return errorPage(res, 500, 'missing_config');
@@ -123,7 +161,8 @@ module.exports = async (req, res) => {
         client_secret: clientSecret,
         code,
         redirect_uri: redirectUri
-      }).toString()
+      }).toString(),
+      signal: AbortSignal.timeout(8000)
     });
     tokenRawText = await tokenResponse.text();
   } catch (_err) {
@@ -144,6 +183,18 @@ module.exports = async (req, res) => {
   const { access_token, refresh_token, expires_in } = tokenData;
   if (!access_token || !refresh_token) {
     return errorPage(res, 502, 'token_exchange');
+  }
+
+  const expectedAccountId = (process.env.JOBBER_EXPECTED_ACCOUNT_ID || '').trim();
+  if (expectedAccountId) {
+    try {
+      const check = await verifyExpectedJobberAccount(access_token, expectedAccountId);
+      if (!check.ok) {
+        return errorPage(res, check.reason === 'account_mismatch' ? 403 : 502, check.reason);
+      }
+    } catch (_err) {
+      return errorPage(res, 502, 'network');
+    }
   }
 
   const expiresInSeconds = Number(expires_in) || 3600;
