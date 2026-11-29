@@ -4,6 +4,12 @@ const keyLocation = `${siteUrl}/${indexNowKey}.txt`;
 
 const changedPaths = [
   "/",
+  "/services",
+  "/services/hardwood",
+  "/services/lvp",
+  "/services/refinishing",
+  "/services/laminate",
+  "/services/carpet",
   "/terms.html",
   "/privacy.html"
 ];
@@ -24,6 +30,7 @@ const response = await fetch("https://api.indexnow.org/IndexNow", {
     keyLocation,
     urlList,
   }),
+  signal: AbortSignal.timeout(10000),
 });
 
 const body = await response.text();

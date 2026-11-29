@@ -116,16 +116,22 @@ describe("robots, OG, IndexNow, admin empty leftovers", () => {
     assert.match(robots, /Sitemap: https:\/\/www\.flooringhubnc\.com\/sitemap\.xml/);
   });
 
-  it("drops leftover SaaS OG footer copy", () => {
-    const og = read("api/og.ts");
-    assert.match(og, /Free in-home estimates/);
-    assert.equal(og.includes("Built for search + sharing"), false);
+  it("removes unused vulnerable api/og.ts and @vercel/og dependency", () => {
+    assert.equal(fs.existsSync(path.join(root, "api/og.ts")), false);
+    const pkg = JSON.parse(read("package.json"));
+    assert.equal(Boolean(pkg.dependencies && pkg.dependencies["@vercel/og"]), false);
+    for (const file of ["index.html", "services.html", "thank-you.html", "privacy.html", "terms.html"]) {
+      assert.equal(read(file).includes("/api/og"), false, file);
+    }
   });
 
-  it("does not submit the noindex thank-you page to IndexNow", () => {
+  it("submits all 6 /services routes and omits noindex thank-you from IndexNow", () => {
     const script = read("scripts/submit-indexnow.mjs");
     assert.equal(script.includes("/thank-you.html"), false);
     assert.match(script, /\/privacy\.html/);
+    for (const route of ["/services", "/services/hardwood", "/services/lvp", "/services/refinishing", "/services/laminate", "/services/carpet"]) {
+      assert.ok(script.includes(`"${route}"`), `missing ${route} in submit-indexnow.mjs`);
+    }
   });
 
   it("admin empty copy does not invent Jobber live data", () => {
