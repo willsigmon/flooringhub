@@ -2,9 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "api/**/*.js": {
-      "maxDuration": 10
-    },
-    "api/lead.js": {
       "maxDuration": 60
     }
   },
