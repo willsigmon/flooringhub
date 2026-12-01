@@ -29,6 +29,9 @@ const { isSyncConfigured, createJobberRequest } = require('../lib/jobber-client'
 // cannot redirect inquiries to a webhook or another mailbox.
 const LEAD_RECIPIENT = 'tsmith@flooringhubnc.com';
 const OUTBOUND_TIMEOUT_MS = 8000;
+// FormSubmit answers server-side posts slowly (35-90s observed Dec 1, 2026),
+// so the 8s default aborted every lead. Give it most of the function budget.
+const FORMSUBMIT_TIMEOUT_MS = 50000;
 
 async function verifyTurnstile(token, clientIp) {
   const secret = (process.env.TURNSTILE_SECRET_KEY || '').trim();
@@ -144,7 +147,7 @@ async function postToFormSubmit(payload) {
       'User-Agent': 'Mozilla/5.0 (compatible; FlooringHubLeadBot/1.0; +https://www.flooringhubnc.com)'
     },
     body: formBody.toString(),
-    signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS)
+    signal: AbortSignal.timeout(FORMSUBMIT_TIMEOUT_MS)
   });
 
   const responseText = await response.text();

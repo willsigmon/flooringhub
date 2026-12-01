@@ -3,6 +3,9 @@
   "functions": {
     "api/**/*.js": {
       "maxDuration": 10
+    },
+    "api/lead.js": {
+      "maxDuration": 60
     }
   },
   "headers": [

@@ -306,6 +306,12 @@ document.addEventListener('DOMContentLoaded', function () {
       payload[key] = (value || '').toString().trim();
     });
 
+    var leadRequestDone = false;
+    setTimeout(function () {
+      if (leadRequestDone) return;
+      showFormState(formStatus, 'Still sending your request. This can take up to a minute, please keep this page open.');
+    }, 6000);
+
     fetch('/api/lead', {
       method: 'POST',
       headers: {
@@ -353,6 +359,7 @@ document.addEventListener('DOMContentLoaded', function () {
         trackEvent('lead_submit_error', { location: 'quote' });
       })
       .finally(function () {
+        leadRequestDone = true;
         setButtonState(submitBtn, true, originalBtnLabel || 'Request Free Estimate');
       });
   }
