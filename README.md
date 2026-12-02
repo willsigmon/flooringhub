@@ -62,6 +62,14 @@ Expired access tokens are refreshed on demand. The refresh holds a short `SET NX
 - Keep `main.js`, `styles.css`, and image paths aligned with the HTML that references them.
 - Do not invent testimonials, review metrics, or phone numbers.
 
+## Error monitoring (Sentry)
+
+- **Project:** `flooring-hub` (org `will-sigmon-media-company`, US ingest region)
+- **Setup:** Static HTML pages load `/lib/sentry-init.js` followed by the Sentry Loader Script (`https://js.sentry-cdn.com/fd004099542dd537732a0ea827cb4405.min.js`) in `<head>` before other scripts. No `SENTRY_DSN` or `SENTRY_AUTH_TOKEN` environment variable is required for the static pages. Serverless functions in `api/` are not instrumented with `@sentry/node` because `package.json` has no runtime dependencies.
+- **Sampling and privacy:** `sampleRate: 1.0`, `tracesSampleRate: 0.1`, `sendDefaultPii: false`, no session replay (`replaysSessionSampleRate: 0`, `replaysOnErrorSampleRate: 0`), no profiling, and no logs feature. Environment is derived from `location.hostname` (`production` for `flooringhubnc.com` and `www.flooringhubnc.com`, `preview` for `*.vercel.app`, `development` otherwise).
+- **Filtering:** `beforeSend` drops events on `localhost`, `127.0.0.1`, `*.local`, and bot/crawler/Lighthouse/headless user agents. `ignoreErrors` filters ResizeObserver, Script error, hydration, and AbortError noise. `denyUrls` filters browser extensions, Google Tag Manager, Facebook Connect, and Cloudflare Insights scripts.
+- **Alerts:** Alerts route to Cody, not email.
+
 ## Tests
 
 `npm test` runs Node’s built-in test runner over `test/`. No extra test framework and no GitHub Actions CI (CI was removed to avoid cloud billing).
