@@ -52,9 +52,19 @@ document.addEventListener('DOMContentLoaded', function () {
   // ---- Hero feature image crossfade rotator ----
   var heroImages = document.querySelectorAll('.hero-feature-img');
   if (heroImages.length > 1 && !prefersReducedMotion) {
+    var hydrateDeferredHeroSlides = function () {
+      heroImages.forEach(function (img) {
+        if (!img.getAttribute('src') && img.dataset.src) {
+          if (img.dataset.srcset) img.setAttribute('srcset', img.dataset.srcset);
+          img.setAttribute('src', img.dataset.src);
+        }
+      });
+    };
+    window.addEventListener('load', hydrateDeferredHeroSlides, { once: true });
     var heroIdx = 0;
     setInterval(function () {
       if (document.hidden) return;
+      hydrateDeferredHeroSlides();
       heroImages[heroIdx].classList.remove('is-active');
       heroIdx = (heroIdx + 1) % heroImages.length;
       heroImages[heroIdx].classList.add('is-active');
