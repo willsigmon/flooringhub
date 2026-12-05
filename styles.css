@@ -102,7 +102,8 @@ summary:focus-visible {
   outline-offset: 3px;
 }
 
-#main {
+#main,
+#free-estimate {
   scroll-margin-top: 88px;
 }
 
@@ -669,18 +670,20 @@ h1, h2, h3, h4 {
 }
 
 .trust-item {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
   font-family: var(--font-ui);
   font-size: 0.72rem;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.78);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .trust-item--link {
+  min-height: 44px;
+  padding: 10px 4px;
   transition: color 180ms var(--transition);
   cursor: pointer;
 }
@@ -688,6 +691,8 @@ h1, h2, h3, h4 {
 .trust-item--link:hover,
 .trust-item--link:focus-visible {
   color: var(--accent-light);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .trust-star-svg {
@@ -1086,6 +1091,69 @@ h1, h2, h3, h4 {
   font-size: 0.88rem;
   color: var(--silver);
   line-height: 1.65;
+}
+
+.services-footer {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.services-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.service-page-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--charcoal);
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  transition: border-color 0.25s var(--transition), color 0.25s var(--transition), background-color 0.25s var(--transition);
+}
+
+.service-page-link:hover,
+.service-page-link:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent-dark);
+  background: var(--alabaster);
+}
+
+.services-cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.services-cta-note {
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  color: var(--charcoal-mid);
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .services-cta-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .services-cta-row .btn {
+    text-align: center;
+  }
 }
 
 @media (max-width: 768px) {
@@ -1555,6 +1623,12 @@ h1, h2, h3, h4 {
   gap: 20px;
   align-items: center;
   margin-top: 28px;
+}
+
+.about-badge-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .about-badge {
