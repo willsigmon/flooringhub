@@ -65,3 +65,15 @@ Expired access tokens are refreshed on demand. The refresh holds a short `SET NX
 ## Tests
 
 `npm test` runs Node’s built-in test runner over `test/`. No extra test framework and no GitHub Actions CI (CI was removed to avoid cloud billing).
+
+### Local lead benchmark
+
+Run `node scripts/bench-lead.js` from this checkout. To compare with an earlier
+version, pass a **trusted local checkout** as the argument. The script loads both
+handlers, alternates their run order, and reports the median time per accepted
+POST across nine batches of 500 synthetic requests. It advances the clock so
+old entries expire as new leads arrive, rather than timing an empty cache.
+
+The worker starts with an empty environment and mocks all fetches. This measures
+local handler work, not network, email, Jobber, or page-load time. Large cache
+sizes are stress cases, not estimates of site traffic.
