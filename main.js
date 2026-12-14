@@ -26,6 +26,7 @@ document.addEventListener('DOMContentLoaded', function () {
     entries.forEach(function (entry) {
       if (entry.isIntersecting) {
         entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
       }
     });
   }, {
@@ -37,16 +38,16 @@ document.addEventListener('DOMContentLoaded', function () {
     observer.observe(el);
   });
 
-  // ---- Nav scroll state ----
+  // ---- Nav and mobile sticky CTA ----
   var nav = document.getElementById('nav');
+  var mobileCta = document.getElementById('mobileCta');
 
   window.addEventListener('scroll', function () {
     var scrollY = window.pageYOffset || document.documentElement.scrollTop;
-    if (scrollY > 80) {
-      nav.classList.add('scrolled');
-    } else {
-      nav.classList.remove('scrolled');
-    }
+    var showCta = mobileCta && scrollY > window.innerHeight * 0.6;
+    // Forced toggles leave the class attribute alone between crossings.
+    nav.classList.toggle('scrolled', scrollY > 80);
+    if (mobileCta) mobileCta.classList.toggle('visible', showCta);
   }, { passive: true });
 
   // ---- Hero feature image crossfade rotator ----
@@ -457,19 +458,6 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
   });
-
-  // ---- Mobile sticky CTA (show after hero) ----
-  var mobileCta = document.getElementById('mobileCta');
-  if (mobileCta) {
-    window.addEventListener('scroll', function () {
-      var scrollY = window.pageYOffset;
-      if (scrollY > window.innerHeight * 0.6) {
-        mobileCta.classList.add('visible');
-      } else {
-        mobileCta.classList.remove('visible');
-      }
-    }, { passive: true });
-  }
 
   // ---- Before / After comparison slider ----
   var baSlider = document.querySelector('[data-ba]');
