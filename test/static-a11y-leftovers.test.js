@@ -53,7 +53,9 @@ describe("homepage leftover a11y + honest copy", () => {
     assert.match(html, /<main id="main" tabindex="-1">/);
     assert.match(html, /aria-expanded="false"/);
     assert.match(html, /aria-controls="navLinks"/);
-    assert.match(read("main.js"), /if \(anchor\.classList\.contains\('skip-link'\)\) return;/);
+    // Leave hash, history and focus management to native fragment navigation.
+    assert.doesNotMatch(read("main.js"), /querySelectorAll\(['"]a\[href\^=["']#/);
+    assert.match(html, /id="free-estimate" tabindex="-1"/);
   });
 
   it("keeps the FAQ types answer residential and honest", () => {
@@ -89,11 +91,9 @@ describe("homepage leftover a11y + honest copy", () => {
     const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     assert.ok(match, "JSON-LD script");
     const data = JSON.parse(match[1]);
-    assert.equal(
-      data.image,
-      "https://www.flooringhubnc.com/assets/flooringhub-social-preview-20260515.jpg"
-    );
-    assert.equal(data.aggregateRating.reviewCount, "9");
+    assert.equal(data.image, "https://www.flooringhubnc.com/share/og-v1.jpg");
+    assert.equal(data.aggregateRating, undefined);
+    assert.equal(data.review, undefined);
     const names = data.hasOfferCatalog.itemListElement.map(
       (item) => item.itemOffered.name
     );
@@ -108,11 +108,13 @@ describe("homepage leftover a11y + honest copy", () => {
 });
 
 describe("robots, OG, IndexNow, admin empty leftovers", () => {
-  it("keeps crawlers off admin, API, and the noindex thank-you page", () => {
+  it("blocks admin and API but lets crawlers see the thank-you noindex", () => {
     const robots = read("robots.txt");
     assert.match(robots, /Disallow: \/admin\//);
     assert.match(robots, /Disallow: \/api\//);
-    assert.match(robots, /Disallow: \/thank-you\.html/);
+    assert.doesNotMatch(robots, /Disallow: \/thank-you\.html/);
+    assert.match(read("thank-you.html"), /name="robots" content="noindex, nofollow"/);
+    assert.doesNotMatch(read("sitemap.xml"), /thank-you\.html/);
     assert.match(robots, /Sitemap: https:\/\/www\.flooringhubnc\.com\/sitemap\.xml/);
   });
 

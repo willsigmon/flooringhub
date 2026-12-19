@@ -37,6 +37,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Native fragment navigation and keyboard focus must clear the fixed header. */
+  scroll-padding-top: 104px;
   font-size: 16px;
   /* body{overflow-x:hidden} below doesn't stop a fixed-position, off-canvas
      element (e.g. .nav-links) from still counting toward
@@ -102,13 +104,27 @@ summary:focus-visible {
   outline-offset: 3px;
 }
 
-#main,
-#free-estimate {
-  scroll-margin-top: 88px;
-}
-
 #main:focus {
   outline: none;
+}
+
+.nav :focus-visible,
+.hero :focus-visible,
+.service-hero :focus-visible,
+.footer :focus-visible,
+.mobile-cta :focus-visible,
+.cta-banner :focus-visible {
+  outline-color: var(--white);
+}
+
+.form-note a,
+.thank-you-note a,
+.about-text a,
+.service-card-body a,
+.service-hero-content h3 a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
 }
 
 .container {
@@ -239,6 +255,8 @@ h1, h2, h3, h4 {
   padding: 22px 0;
   transition: background-color 0.35s var(--transition), padding 0.35s var(--transition), box-shadow 0.35s var(--transition);
 }
+
+html:not(.reveal-ready) .nav { background-color: var(--charcoal); }
 
 .nav.scrolled {
   background: rgba(28, 28, 30, 0.97);
@@ -488,7 +506,7 @@ h1, h2, h3, h4 {
 
 @media (prefers-reduced-motion: no-preference) {
   .hero-kicker-dot {
-    animation: heroDotPulse 2.4s ease-in-out infinite;
+    animation: heroDotPulse 2.4s ease-in-out 2;
   }
 }
 
@@ -578,6 +596,42 @@ h1, h2, h3, h4 {
   transform: scale(1);
 }
 
+.hero-feature-img-wrap:not(.is-running) .hero-feature-img { transition: none; }
+
+/* Only expose controls when there is motion to pause. */
+.motion-toggle:not([hidden]) {
+  position: absolute;
+  z-index: 3;
+  top: 20px;
+  right: 20px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--charcoal);
+  color: var(--white);
+  border: 1px solid currentColor;
+  cursor: pointer;
+}
+
+.motion-toggle::before {
+  content: '';
+  height: 14px;
+  width: 12px;
+  border-inline: 4px solid currentColor;
+}
+
+.motion-toggle.is-paused::before {
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+  border-left: 12px solid currentColor;
+  border-right: 0;
+}
+
+.testimonials-intro .motion-toggle:not([hidden]) { top: -12px; }
+.testimonials :focus-visible { outline-color: var(--white); }
+
 /* Gold corner ticks */
 .hero-feature-corner {
   position: absolute;
@@ -665,8 +719,6 @@ h1, h2, h3, h4 {
   align-items: center;
   gap: 22px;
   flex-wrap: wrap;
-  opacity: 0;
-  animation: heroFadeUp 0.9s var(--transition) 1.05s forwards;
 }
 
 .trust-item {
@@ -719,6 +771,7 @@ h1, h2, h3, h4 {
    TRUST LOGO BAR
    ============================================ */
 .trust-bar {
+  position: relative;
   background: var(--white);
   padding: 32px 0;
   border-bottom: 1px solid rgba(0, 0, 0, 0.05);
@@ -736,14 +789,27 @@ h1, h2, h3, h4 {
   margin-bottom: 24px;
 }
 
+.trust-bar:has(.motion-toggle:not([hidden])) .trust-bar-label { padding-inline: 68px; }
+
+.trust-marquee,
+.t-carousel {
+  overflow-x: auto;
+  outline-offset: -3px;
+}
+
+.trust-marquee.is-running,
+.t-carousel.is-running { overflow: hidden; }
+
+.trust-marquee:not(.is-running) .trust-set[aria-hidden],
+.t-carousel:not(.is-running) .t-set[aria-hidden] { display: none; }
+
 .trust-marquee {
   position: relative;
-  overflow: hidden;
   width: 100%;
 }
 
-.trust-marquee::before,
-.trust-marquee::after {
+.trust-marquee.is-running::before,
+.trust-marquee.is-running::after {
   content: '';
   position: absolute;
   top: 0;
@@ -765,9 +831,10 @@ h1, h2, h3, h4 {
 
 .trust-track {
   display: flex;
-  animation: marqueeScroll 30s linear infinite;
   width: max-content;
 }
+
+.is-running .trust-track { animation: marqueeScroll 30s linear infinite; }
 
 .trust-set {
   display: flex;
@@ -784,12 +851,6 @@ h1, h2, h3, h4 {
   align-items: center;
   gap: 2px;
   flex-shrink: 0;
-  opacity: 0.78;
-  transition: opacity 0.3s;
-}
-
-.trust-logo-item:hover {
-  opacity: 1;
 }
 
 .tl-brand {
@@ -813,10 +874,6 @@ h1, h2, h3, h4 {
      on ultra-wide viewports where 2 sets weren't wider than the window. */
   0% { transform: translateX(0); }
   100% { transform: translateX(-25%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .trust-track { animation: none; }
 }
 
 /* Why Choose */
@@ -889,39 +946,10 @@ h1, h2, h3, h4 {
 .service-hero-img {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: center;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   transition: transform 8s ease-out;
-}
-
-.service-hero-bg-hardwood {
-  /* Signature hero: Cary sand-and-refinish after shot (responsive WebP) */
-  background-image: image-set(
-    url('assets/refinish-cary-1024w.webp') 1x type('image/webp'),
-    url('assets/refinish-cary-1600w.webp') 2x type('image/webp')
-  );
-}
-
-.service-feature-bg-lvp {
-  /* Real install: warm-grain LVP (responsive WebP) */
-  background-image: image-set(
-    url('assets/lvp-warm-640w.webp') 1x type('image/webp'),
-    url('assets/lvp-warm-1024w.webp') 2x type('image/webp')
-  );
-}
-
-.service-feature-bg-laminate {
-  background-image: image-set(
-    url('assets/laminate-after-640w.webp') 1x type('image/webp'),
-    url('assets/laminate-after-1024w.webp') 2x type('image/webp')
-  );
-}
-
-.service-card-bg-carpet {
-  background-image: image-set(
-    url('assets/carpet-bedroom-640w.webp') 1x type('image/webp'),
-    url('assets/carpet-bedroom-1024w.webp') 2x type('image/webp')
-  );
 }
 
 .service-card-bg-leveling {
@@ -945,7 +973,8 @@ h1, h2, h3, h4 {
 .service-hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(28,28,30,0.88) 0%, rgba(28,28,30,0.5) 50%, transparent 100%);
+  /* Keep the text column legible even when the photo is cropped on mobile. */
+  background: linear-gradient(90deg, rgba(28,28,30,0.92), rgba(28,28,30,0.74) 540px, transparent 100%);
 }
 
 .service-hero-content {
@@ -976,7 +1005,7 @@ h1, h2, h3, h4 {
 
 .service-hero-content p {
   font-size: 0.95rem;
-  color: rgba(255,255,255,0.6);
+  color: rgba(255,255,255,0.92);
   line-height: 1.7;
   margin-bottom: 28px;
 }
@@ -1067,9 +1096,9 @@ h1, h2, h3, h4 {
 }
 
 .service-card-img {
+  width: 100%;
   height: 240px;
-  background-size: cover;
-  background-position: center;
+  object-fit: cover;
   transition: transform 0.6s var(--transition);
 }
 
@@ -1466,20 +1495,6 @@ h1, h2, h3, h4 {
   transform: scale(1.08);
 }
 
-.g-tile::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(20, 20, 22, 0.88) 0%, rgba(20, 20, 22, 0.2) 50%, transparent 80%);
-  opacity: 0;
-  transition: opacity 0.45s var(--transition);
-  z-index: 1;
-}
-
-.g-tile:hover::before {
-  opacity: 1;
-}
-
 .g-caption {
   position: absolute;
   left: 22px;
@@ -1495,7 +1510,17 @@ h1, h2, h3, h4 {
   pointer-events: none;
 }
 
-.g-tile:hover .g-caption {
+/* Anchor the scrim to the caption, not the photo height: titles can wrap. */
+.g-caption::before {
+  content: '';
+  position: absolute;
+  inset: -48px -22px -22px;
+  background: linear-gradient(transparent, rgba(20,20,22,0.85) 48px, rgba(20,20,22,0.92));
+  z-index: -1;
+}
+
+.g-tile:hover .g-caption,
+.gallery:has(.g-pill:focus-visible) .g-caption {
   opacity: 1;
   transform: translateY(0);
 }
@@ -1583,8 +1608,10 @@ h1, h2, h3, h4 {
   }
   .g-tile--hero,
   .g-tile--wide { grid-column: span 1; grid-row: span 1; }
+}
+
+@media (max-width: 540px), (hover: none) {
   .g-caption { opacity: 1; transform: none; }
-  .g-tile::before { opacity: 0.85; }
 }
 
 /* About */
@@ -1606,6 +1633,7 @@ h1, h2, h3, h4 {
 
 .about-photo {
   width: 100%;
+  height: auto;
   aspect-ratio: 3/4;
   object-fit: cover;
   object-position: center 15%;
@@ -1797,7 +1825,7 @@ h1, h2, h3, h4 {
 .thank-you-wrap {
   max-width: 760px;
   margin: 0 auto;
-  padding: 52px;
+  padding: clamp(20px, 6vw, 52px);
   background: var(--white);
   border: 1px solid rgba(0, 0, 0, 0.06);
 }
@@ -1833,6 +1861,7 @@ h1, h2, h3, h4 {
 }
 
 .thank-you-note {
+  overflow-wrap: anywhere;
   margin-top: 24px;
   padding-top: 22px;
   border-top: 1px solid rgba(0, 0, 0, 0.08);
@@ -1894,7 +1923,7 @@ h1, h2, h3, h4 {
   font-size: 0.92rem;
   color: var(--charcoal);
   background: var(--white);
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--silver);
   border-radius: 0;
   transition: border-color 0.3s, box-shadow 0.3s;
   -webkit-appearance: none;
@@ -1911,7 +1940,7 @@ h1, h2, h3, h4 {
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
-  outline: none;
+  outline: 2px solid var(--accent);
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(168, 144, 96, 0.12);
 }
@@ -2050,6 +2079,9 @@ h1, h2, h3, h4 {
   position: relative;
   margin-top: 36px;
   padding: 20px 0 8px;
+}
+
+.t-carousel.is-running {
   /* Soft edge fade so cards enter/exit visually instead of hard-clipping */
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 6%, black 94%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0%, black 6%, black 94%, transparent 100%);
@@ -2059,6 +2091,9 @@ h1, h2, h3, h4 {
   display: flex;
   width: max-content;
   padding: 22px 0;
+}
+
+.is-running .t-track {
   animation: tMarquee 88s linear infinite;
   will-change: transform;
 }
@@ -2082,10 +2117,6 @@ h1, h2, h3, h4 {
      started, so the loop is seamless on any viewport width. */
   0%   { transform: translate3d(0, 0, 0); }
   100% { transform: translate3d(-25%, 0, 0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .t-track { animation: none; }
 }
 
 .t-card {
@@ -2351,6 +2382,12 @@ h1, h2, h3, h4 {
   color: var(--accent);
 }
 
+.faq-question:disabled {
+  cursor: default;
+  opacity: 1;
+  color: var(--charcoal);
+}
+
 .faq-chevron {
   width: 20px;
   height: 20px;
@@ -2359,18 +2396,22 @@ h1, h2, h3, h4 {
   color: var(--silver);
 }
 
-.faq-item.open .faq-chevron {
+.faq-question:disabled .faq-chevron { display: none; }
+
+.faq-question[aria-expanded="true"] .faq-chevron {
   transform: rotate(180deg);
   color: var(--accent);
 }
 
 .faq-answer {
   display: grid;
+  visibility: hidden;
   grid-template-rows: 0fr;
   transition: grid-template-rows 0.35s var(--transition);
 }
 
-.faq-item.open .faq-answer {
+.faq-question[aria-expanded="true"] + .faq-answer {
+  visibility: visible;
   grid-template-rows: 1fr;
 }
 
@@ -2383,7 +2424,7 @@ h1, h2, h3, h4 {
   transition: padding-bottom 0.35s var(--transition);
 }
 
-.faq-item.open .faq-answer p {
+.faq-question[aria-expanded="true"] + .faq-answer p {
   padding-bottom: 24px;
 }
 
@@ -2545,8 +2586,7 @@ h1, h2, h3, h4 {
   font-family: var(--font-heading);
   font-size: 3rem;
   font-weight: 700;
-  color: var(--accent);
-  opacity: 0.25;
+  color: var(--accent-light);
   line-height: 1;
   margin-bottom: 16px;
 }
@@ -2739,7 +2779,7 @@ h1, h2, h3, h4 {
 .tm-vertices > g {
   transform-origin: center;
   transform-box: fill-box;
-  animation: tmPinPulse 3.2s var(--transition) infinite;
+  animation: tmPinPulse 3.2s var(--transition);
 }
 .tm-vertices > g:nth-child(2) { animation-delay: 0.6s; }
 .tm-vertices > g:nth-child(3) { animation-delay: 1.2s; }
@@ -2760,6 +2800,7 @@ h1, h2, h3, h4 {
    ============================================ */
 .mobile-cta {
   display: none;
+  visibility: hidden;
   position: fixed;
   bottom: 0;
   left: 0;
@@ -2774,6 +2815,7 @@ h1, h2, h3, h4 {
 }
 
 .mobile-cta.visible {
+  visibility: visible;
   transform: translateY(0);
 }
 
@@ -2887,37 +2929,44 @@ h1, h2, h3, h4 {
 
 /* Base scroll reveal — opt-in only when JS is active and motion is permitted */
 @media (prefers-reduced-motion: no-preference) {
-  html.js .fade-up {
+  html.js.reveal-ready .fade-up {
     opacity: 0;
     transform: translateY(24px);
     transition: opacity 0.55s var(--transition), transform 0.55s var(--transition);
   }
 
-  html.js .fade-up.visible {
+  html.js.reveal-ready .fade-up.visible {
     opacity: 1;
     transform: translateY(0);
   }
 
-  html.js .fade-right {
+  html.js.reveal-ready .fade-right {
     opacity: 0;
-    transform: translateX(32px);
+    transform: translateX(20px);
     transition: opacity 0.55s var(--transition), transform 0.55s var(--transition);
   }
 
-  html.js .fade-right.visible {
+  html.js.reveal-ready .fade-right.visible {
     opacity: 1;
     transform: translateX(0);
   }
 
-  html.js .scale-in {
+  html.js.reveal-ready .scale-in {
     opacity: 0;
     transform: scale(0.96);
     transition: opacity 0.45s var(--transition), transform 0.45s var(--transition);
   }
 
-  html.js .scale-in.visible {
+  html.js.reveal-ready .scale-in.visible {
     opacity: 1;
     transform: scale(1);
+  }
+
+  /* Tab can enter a section before the reveal observer or its stagger delay. */
+  html.js.reveal-ready :is(.fade-up, .fade-right, .scale-in):focus-within {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
 
@@ -3094,45 +3143,47 @@ h1, h2, h3, h4 {
     grid-template-columns: 1fr 1fr;
     gap: 40px;
   }
-}
 
-@media (max-width: 768px) {
-  .section { padding: 56px 0; }
-
+  /* Use the disclosure before desktop links run out of room on tablets. */
   .nav-toggle { display: flex; }
 
-  .nav-links {
-    position: fixed;
-    top: 0;
+  .nav-toggle + .nav-links {
+    position: absolute;
+    top: 100%;
     right: 0;
-    width: 280px;
-    height: 100vh;
+    width: min(280px, 100%);
+    height: calc(100vh - 100%);
+    height: calc(100dvh - 100%);
+    overflow-y: auto;
+    visibility: hidden;
     background: var(--charcoal);
     flex-direction: column;
-    justify-content: center;
-    gap: 28px;
-    padding: 40px;
-    /* transform instead of right:-100% -- an off-canvas panel positioned with
-       `right` still counts toward document.documentElement.scrollWidth even
-       fully off-screen, causing real (if invisible) horizontal overflow on
-       mobile. transform is paint-only and never affects layout/scrollWidth. */
+    justify-content: safe center;
+    gap: 12px;
+    padding: 24px;
     transform: translateX(100%);
     transition: transform 0.4s var(--transition);
   }
 
-  .nav-links.open {
+  .nav-toggle + .nav-links.open {
+    visibility: visible;
     transform: translateX(0);
   }
 
-  .nav-links a {
+  .nav-toggle + .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     font-size: 1.1rem;
     color: rgba(255, 255, 255, 0.8);
   }
+}
 
-  .nav-cta {
-    width: 100%;
-    text-align: center;
-  }
+@media (max-width: 768px) {
+  html:has(.mobile-cta) { scroll-padding-bottom: 88px; }
+  html:has(.legal-nav) { scroll-padding-top: 132px; }
+  .section { padding: 56px 0; }
+  main.lead-capture { padding-top: 96px; }
 
   .features-grid,
   .services-grid,
@@ -3239,6 +3290,18 @@ h1, h2, h3, h4 {
     width: 100%;
   }
 
+  .miss-actions .btn {
+    padding-inline: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  nav.hero-sub .btn {
+    width: auto;
+    padding-inline: 14px;
+    font-size: 0.76rem;
+    vertical-align: middle;
+  }
+
   .about-stats {
     flex-direction: column;
     gap: 20px;
@@ -3319,7 +3382,7 @@ h1, h2, h3, h4 {
 
 @media (max-width: 720px) {
   .miss-page-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 }
@@ -3333,4 +3396,23 @@ h1, h2, h3, h4 {
   .legal-nav .nav-links { position: static; width: auto; height: auto; flex-direction: row; flex-wrap: wrap; padding: 0; background: transparent; transform: none; gap: 10px; }
   .legal-nav .nav-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.75rem; }
   .legal-nav .nav-links .nav-cta { width: auto; padding: 8px 12px !important; }
+}
+
+/* Fallback for browsers with scripting disabled. Keep the links in flow. */
+@media (scripting: none) and (max-width: 1024px) {
+  .nav:has(.nav-toggle) { position: static; background: var(--charcoal); }
+  .nav-inner { flex-wrap: wrap; gap: 12px; }
+  .nav-toggle { display: none; }
+  .nav-toggle + .nav-links {
+    position: static;
+    flex-flow: row wrap;
+    justify-content: start;
+    gap: 4px 16px;
+    padding: 0;
+    width: auto;
+    height: auto;
+    visibility: visible;
+    transform: none;
+  }
+  .nav-toggle + .nav-links a { font-size: 0.82rem; }
 }

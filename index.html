@@ -54,7 +54,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="preload" as="image" href="assets/stairs-after-640w.webp" imagesrcset="assets/stairs-after-480w.webp 480w, assets/stairs-after-640w.webp 640w, assets/stairs-after-768w.webp 768w, assets/stairs-after-1024w.webp 1024w, assets/stairs-after-1600w.webp 1600w" imagesizes="(max-width: 900px) 84vw, 48vw" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/stairs-after-640w.webp" imagesrcset="assets/stairs-after-480w.webp 480w, assets/stairs-after-640w.webp 640w, assets/stairs-after-768w.webp 768w, assets/stairs-after-1024w.webp 1024w, assets/stairs-after-1600w.webp 1600w" imagesizes="(max-width: 600px) 88vw, (max-width: 768px) 520px, (max-width: 1280px) 60vw, 768px" fetchpriority="high">
   <link rel="stylesheet" href="styles.css">
   <script defer src="lib/site-config.js"></script>
   <script defer src="/webmcp.js"></script>
@@ -66,11 +66,12 @@
   {
     "@context": "https://schema.org",
     "@type": "HomeAndConstructionBusiness",
+    "@id": "https://www.flooringhubnc.com/#business",
     "name": "Flooring Hub",
     "alternateName": "Flooring Hub NC",
     "description": "Flooring Hub is Raleigh's trusted flooring specialist. Over 25 years of expert hardwood, LVP, laminate, and carpet installation. Free in-home estimates.",
-    "url": "https://www.flooringhubnc.com",
-    "image": "https://www.flooringhubnc.com/assets/flooringhub-social-preview-20260515.jpg",
+    "url": "https://www.flooringhubnc.com/",
+    "image": "https://www.flooringhubnc.com/share/og-v1.jpg",
     "telephone": "+13305730370",
     "email": "tsmith@flooringhubnc.com",
     "founder": {
@@ -103,34 +104,73 @@
       "@type": "OfferCatalog",
       "name": "Flooring Services",
       "itemListElement": [
-        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Hardwood Flooring Installation"}},
-        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Luxury Vinyl Plank (LVP) Installation"}},
-        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Laminate Flooring Installation"}},
-        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Carpet Installation"}},
-        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Hardwood Floor Refinishing"}}
+        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Hardwood Flooring Installation", "@id": "https://www.flooringhubnc.com/services/hardwood#service", "url": "https://www.flooringhubnc.com/services/hardwood"}},
+        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Luxury Vinyl Plank (LVP) Installation", "@id": "https://www.flooringhubnc.com/services/lvp#service", "url": "https://www.flooringhubnc.com/services/lvp"}},
+        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Laminate Flooring Installation", "@id": "https://www.flooringhubnc.com/services/laminate#service", "url": "https://www.flooringhubnc.com/services/laminate"}},
+        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Carpet Installation", "@id": "https://www.flooringhubnc.com/services/carpet#service", "url": "https://www.flooringhubnc.com/services/carpet"}},
+        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Hardwood Floor Refinishing", "@id": "https://www.flooringhubnc.com/services/refinishing#service", "url": "https://www.flooringhubnc.com/services/refinishing"}}
       ]
     },
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "5.0",
-      "reviewCount": "9",
-      "bestRating": "5"
-    },
-    "review": [
-      {"@type": "Review", "author": {"@type": "Person", "name": "Mary Brown"}, "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"}, "reviewBody": "My experience with Flooring Hub was Exceptionally Amazing from beginning to end. Great professional, expert, efficient service every step of the way — they far surpassed and exceeded my expectations."},
-      {"@type": "Review", "author": {"@type": "Person", "name": "Shelley Welch"}, "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"}, "reviewBody": "As a Realtor, we often have quick turn-around times even when we try to plan well in advance. Tom made sure a high-profile listing had carpet replaced at a reasonable cost and with impeccable quality. I highly recommend Flooring Hub."},
-      {"@type": "Review", "author": {"@type": "Person", "name": "Krystal Greenhaw"}, "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"}, "reviewBody": "What a fantastic company! Tom, the owner, knows his stuff on flooring and works hard to provide the greatest options and project goals. Highly recommend!"},
-      {"@type": "Review", "author": {"@type": "Person", "name": "Kelly Wade"}, "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"}, "reviewBody": "Great experience! Tom was friendly, replied to my question quickly, came and gave a first-hand estimate, and fixed my issue perfectly. I highly recommend this company — they are fantastic."},
-      {"@type": "Review", "author": {"@type": "Person", "name": "Brent A."}, "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"}, "reviewBody": "Tom is stellar — they got our old carpets completely replaced and the installation was without a doubt the easiest experience I've had with a contractor. 30+ years of experience and it shows."},
-      {"@type": "Review", "author": {"@type": "Person", "name": "Ben Madugu"}, "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"}, "reviewBody": "Versatile, knowledgeable, thorough, and fair priced. Tommy brings an uplifting and personable demeanor that will brighten your day. Highly recommended."},
-      {"@type": "Review", "author": {"@type": "Person", "name": "Alex French"}, "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"}, "reviewBody": "Flooring Hub installed some carpets in my house. The work was high quality and I was impressed with the company's professionalism."},
-      {"@type": "Review", "author": {"@type": "Person", "name": "Ariel Davis"}, "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"}, "reviewBody": "Great customer service. Very professional and prompt. The tech was extremely knowledgeable about the repair and a great communicator. I highly recommend."},
-      {"@type": "Review", "author": {"@type": "Person", "name": "Cassidy C. Smith"}, "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"}, "reviewBody": "The Flooring Hub team is incredible to work with. They are very knowledgeable and got the job done right!"}
-    ],
-    "priceRange": "$$",
     "sameAs": [
       "https://www.facebook.com/p/Flooring-Hub-61578767536673/",
       "https://www.instagram.com/flooringhubnc/"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": "https://www.flooringhubnc.com/#faq",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What types of flooring does Flooring Hub specialize in?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Hardwood, laminate, luxury vinyl plank (LVP), and carpet — plus the prep those jobs need, like leveling. Residential homes in the Triangle."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do you offer floor leveling?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "If a subfloor needs it, Tom includes leveling as part of prep. It is not a standalone service listed on this site."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I get a quote?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Call us at (330) 573-0370 or email us to schedule a free in-home or on-site consultation. No obligation."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why is professional installation important?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Professional installation ensures quality, longevity, and a flawless finish. We follow strict national standards and manufacturer guidelines to protect your warranty and investment."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can you handle complex flooring projects?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Tom handles custom trim, staircases, moisture mitigation, and challenging layouts himself — not a rotating crew."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What areas do you service?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "We proudly serve the greater Raleigh-Durham area. See our full service area for all covered cities."
+        }
+      }
     ]
   }
   </script>
@@ -140,7 +180,7 @@
   <!-- Navigation -->
   <nav class="nav" id="nav">
     <div class="nav-inner">
-      <a href="#hero" class="nav-logo" aria-label="Flooring Hub — home">
+      <a href="#hero" class="nav-logo" aria-label="Flooring Hub — The Flooring Guru, home">
         <picture>
           <source srcset="assets/icon-112w.webp" type="image/webp">
           <img src="assets/icon.png" alt="Flooring Hub" class="logo-mark" loading="eager" decoding="async" width="56" height="56">
@@ -167,7 +207,7 @@
 
   <main id="main" tabindex="-1">
   <!-- Hero -->
-  <section class="hero" id="hero">
+  <section class="hero" id="hero" tabindex="-1">
     <div class="hero-bg-glow"></div>
     <div class="hero-grid">
       <div class="hero-copy">
@@ -211,28 +251,29 @@
 
       <div class="hero-feature">
         <div class="hero-feature-frame">
-          <div class="hero-feature-img-wrap">
+          <button type="button" class="motion-toggle" data-motion="project photos" aria-controls="heroSlides" hidden></button>
+          <div class="hero-feature-img-wrap" id="heroSlides">
             <img class="hero-feature-img is-active"
                  src="assets/stairs-after-640w.webp"
                  srcset="assets/stairs-after-480w.webp 480w, assets/stairs-after-640w.webp 640w, assets/stairs-after-768w.webp 768w, assets/stairs-after-1024w.webp 1024w, assets/stairs-after-1600w.webp 1600w"
-                 sizes="(max-width: 900px) 84vw, 48vw"
+                 sizes="(max-width: 600px) 88vw, (max-width: 768px) 520px, (max-width: 1280px) 60vw, 768px"
                  width="1024" height="768"
                  alt="Custom hardwood staircase" loading="eager" decoding="sync" fetchpriority="high">
-            <img class="hero-feature-img"
+            <img class="hero-feature-img" aria-hidden="true"
                  data-src="assets/cary-fireplace-640w.webp"
                  data-srcset="assets/cary-fireplace-640w.webp 640w, assets/cary-fireplace-1024w.webp 1024w, assets/cary-fireplace-1600w.webp 1600w"
-                 sizes="(max-width: 900px) 84vw, 48vw"
+                 sizes="(max-width: 600px) 88vw, (max-width: 768px) 520px, (max-width: 1280px) 60vw, 768px"
                  width="1024" height="768"
                  alt="Cary fireplace hardwood install" loading="lazy" decoding="async" fetchpriority="low">
-            <img class="hero-feature-img"
+            <img class="hero-feature-img" aria-hidden="true"
                  data-src="assets/entry-hallway-20261002-640w.webp"
                  data-srcset="assets/entry-hallway-20261002-640w.webp 640w, assets/entry-hallway-20261002-1024w.webp 1024w, assets/entry-hallway-20261002-1600w.webp 1600w"
-                 sizes="(max-width: 900px) 84vw, 48vw"
+                 sizes="(max-width: 600px) 88vw, (max-width: 768px) 520px, (max-width: 1280px) 60vw, 768px"
                  alt="Wood-look plank flooring in an entry hallway leading to a double front door" width="1024" height="1365" loading="lazy" decoding="async" fetchpriority="low">
-            <img class="hero-feature-img"
+            <img class="hero-feature-img" aria-hidden="true"
                  data-src="assets/lvp-raleigh-640w.webp"
                  data-srcset="assets/lvp-raleigh-640w.webp 640w, assets/lvp-raleigh-1024w.webp 1024w, assets/lvp-raleigh-1600w.webp 1600w"
-                 sizes="(max-width: 900px) 84vw, 48vw"
+                 sizes="(max-width: 600px) 88vw, (max-width: 768px) 520px, (max-width: 1280px) 60vw, 768px"
                  width="1024" height="768"
                  alt="Raleigh LVP install" loading="lazy" decoding="async" fetchpriority="low">
           </div>
@@ -263,9 +304,10 @@
   </section>
 
   <!-- Testimonials (infinite color-cycle carousel) -->
-  <section class="section testimonials" id="testimonials">
+  <section class="section testimonials" id="testimonials" tabindex="-1">
     <div class="container testimonials-intro">
       <h2 class="section-label fade-up">Testimonials</h2>
+      <button type="button" class="motion-toggle" data-motion="testimonials" aria-controls="reviewStrip" hidden></button>
       <p class="section-headline fade-up">What our customers say.</p>
     </div>
     <svg class="t-stars-defs" aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -273,7 +315,7 @@
         <polygon id="cstar5" points="10,1 12.5,7.5 19,8 14,12.5 15.5,19 10,15.5 4.5,19 6,12.5 1,8 7.5,7.5"/>
       </defs>
     </svg>
-    <div class="t-carousel fade-up" data-t-carousel>
+    <div class="t-carousel fade-up" data-t-carousel id="reviewStrip" role="region" aria-label="Customer testimonials" tabindex="0">
       <div class="t-track" data-t-track aria-live="off">
         <div class="t-set">
         <!-- Set 1 (authoritative) -->
@@ -474,7 +516,8 @@
   <!-- Trust Logos -->
   <section class="trust-bar">
     <div class="trust-bar-label">Trusted by homeowners. Backed by the best brands in flooring.</div>
-    <div class="trust-marquee">
+    <button type="button" class="motion-toggle" data-motion="brand names" aria-controls="brandStrip" hidden></button>
+    <div class="trust-marquee" id="brandStrip" role="region" aria-label="Flooring brands" tabindex="0">
       <div class="trust-track">
         <div class="trust-set">
           <div class="trust-logo-item"><span class="tl-brand">NWFA</span><span class="tl-sub">Member</span></div>
@@ -569,7 +612,7 @@
   </section>
 
   <!-- How It Works -->
-  <section class="section how-it-works" id="process">
+  <section class="section how-it-works" id="process" tabindex="-1">
     <div class="container">
       <h2 class="section-label fade-up">How It Works</h2>
       <p class="section-headline fade-up">Four steps to your dream floors.</p>
@@ -607,7 +650,7 @@
   </section>
 
   <!-- Services -->
-  <section class="section services" id="services">
+  <section class="section services" id="services" tabindex="-1">
     <div class="container">
       <h2 class="section-label fade-up">Services</h2>
     <p class="section-headline fade-up">Everything your floors need, under one roof.</p>
@@ -615,7 +658,10 @@
     </div>
     <!-- Hero service: Hardwood - full width -->
     <div class="service-hero fade-up">
-      <div class="service-hero-img service-hero-bg-hardwood"></div>
+      <img class="service-hero-img" src="assets/refinish-cary-1024w.webp"
+           srcset="assets/refinish-cary-640w.webp 640w, assets/refinish-cary-1024w.webp 1024w, assets/refinish-cary-1600w.webp 1600w"
+           sizes="(max-width: 540px) 540px, (max-width: 1024px) 100vw, 1024px" width="1024" height="768"
+           alt="" loading="lazy" decoding="async">
       <div class="service-hero-overlay"></div>
       <div class="service-hero-content">
         <span class="service-tag">Signature Service</span>
@@ -628,21 +674,30 @@
       <!-- 3-up panel row: LVP / Laminate / Carpet -->
       <div class="service-trio fade-up">
         <div class="service-card-v2">
-          <div class="service-card-img service-feature-bg-lvp"></div>
+          <img class="service-card-img" src="assets/lvp-warm-640w.webp"
+               srcset="assets/lvp-warm-640w.webp 640w, assets/lvp-warm-1024w.webp 1024w, assets/lvp-warm-1600w.webp 1600w"
+               sizes="(max-width: 768px) 94vw, (max-width: 1200px) 33vw, 366px" width="640" height="480"
+               alt="Warm-brown luxury vinyl plank installation in Raleigh" loading="lazy" decoding="async">
           <div class="service-card-body">
             <h3><a href="/services/lvp">Luxury Vinyl Plank</a></h3>
             <p>The perfect balance of beauty and resilience. Waterproof, scratch-resistant, and virtually indistinguishable from real hardwood -- at a fraction of the cost.</p>
           </div>
         </div>
         <div class="service-card-v2">
-          <div class="service-card-img service-feature-bg-laminate"></div>
+          <img class="service-card-img" src="assets/laminate-after-640w.webp"
+               srcset="assets/laminate-after-640w.webp 640w, assets/laminate-after-1024w.webp 1024w, assets/laminate-after-1600w.webp 1600w"
+               sizes="(max-width: 768px) 94vw, (max-width: 1200px) 33vw, 366px" width="640" height="480"
+               alt="White laminate tile in a bright Raleigh room" loading="lazy" decoding="async">
           <div class="service-card-body">
             <h3><a href="/services/laminate">Laminate Flooring</a></h3>
             <p>Engineered for beauty and durability. Multi-layer construction resists impact, stains, and fading. Pictured: a recent white laminate tile install.</p>
           </div>
         </div>
         <div class="service-card-v2">
-          <div class="service-card-img service-card-bg-carpet"></div>
+          <img class="service-card-img" src="assets/carpet-bedroom-640w.webp"
+               srcset="assets/carpet-bedroom-640w.webp 480w, assets/carpet-bedroom-1024w.webp 768w, assets/carpet-bedroom-1600w.webp 1200w"
+               sizes="(max-width: 768px) 94vw, (max-width: 1200px) 33vw, 366px" width="480" height="640"
+               alt="Bedroom carpet installation in Raleigh" loading="lazy" decoding="async">
           <div class="service-card-body">
             <h3><a href="/services/carpet">Carpet</a></h3>
             <p>Plush comfort underfoot. From luxurious deep-pile to durable low-profile, our premium carpets deliver warmth, sound insulation, and style.</p>
@@ -702,7 +757,7 @@
   </section>
 
   <!-- Project Gallery -->
-  <section class="section gallery" id="gallery">
+  <section class="section gallery" id="gallery" tabindex="-1">
     <div class="container">
       <h2 class="section-label fade-up">Selected work</h2>
       <p class="section-headline fade-up">Twenty-five years, one floor at a time.</p>
@@ -718,7 +773,7 @@
 
       <div class="gallery-grid fade-up">
         <figure class="g-tile g-tile--hero" data-cat="hardwood">
-          <img src="assets/stairs-after-1024w.webp" srcset="assets/stairs-after-640w.webp 640w, assets/stairs-after-1024w.webp 1024w, assets/stairs-after-1600w.webp 1600w" sizes="(max-width: 900px) 92vw, 50vw" width="1024" height="768" alt="Custom hardwood staircase with precision trim work" loading="lazy" decoding="async">
+          <img src="assets/stairs-after-1024w.webp" srcset="assets/stairs-after-640w.webp 640w, assets/stairs-after-1024w.webp 1024w, assets/stairs-after-1600w.webp 1600w" sizes="(max-width: 900px) 92vw, (max-width: 1200px) 50vw, 570px" width="1024" height="768" alt="Custom hardwood staircase with precision trim work" loading="lazy" decoding="async">
           <figcaption class="g-caption">
             <span class="g-cat">Hardwood &middot; Signature</span>
             <span class="g-title">Custom staircase &amp; treads</span>
@@ -726,7 +781,7 @@
           </figcaption>
         </figure>
         <figure class="g-tile" data-cat="hardwood">
-          <img src="assets/cary-fireplace-1024w.webp" srcset="assets/cary-fireplace-640w.webp 640w, assets/cary-fireplace-1024w.webp 1024w, assets/cary-fireplace-1600w.webp 1600w" sizes="(max-width: 900px) 92vw, 33vw" width="1024" height="768" alt="Hardwood floor around a fireplace" loading="lazy" decoding="async">
+          <img src="assets/cary-fireplace-1024w.webp" srcset="assets/cary-fireplace-640w.webp 640w, assets/cary-fireplace-1024w.webp 1024w, assets/cary-fireplace-1600w.webp 1600w" sizes="(max-width: 540px) 92vw, (max-width: 900px) 48vw, (max-width: 1200px) 25vw, 280px" width="1024" height="768" alt="Hardwood floor around a fireplace" loading="lazy" decoding="async">
           <figcaption class="g-caption">
             <span class="g-cat">Hardwood</span>
             <span class="g-title">Living room &amp; hearth</span>
@@ -734,7 +789,7 @@
           </figcaption>
         </figure>
         <figure class="g-tile" data-cat="hardwood">
-          <img src="assets/cary-hallway-1024w.webp" srcset="assets/cary-hallway-640w.webp 640w, assets/cary-hallway-1024w.webp 1024w, assets/cary-hallway-1600w.webp 1600w" sizes="(max-width: 900px) 92vw, 33vw" width="1024" height="768" alt="Hardwood hallway installation" loading="lazy" decoding="async">
+          <img src="assets/cary-hallway-1024w.webp" srcset="assets/cary-hallway-640w.webp 640w, assets/cary-hallway-1024w.webp 1024w, assets/cary-hallway-1600w.webp 1600w" sizes="(max-width: 540px) 92vw, (max-width: 900px) 48vw, (max-width: 1200px) 25vw, 280px" width="1024" height="768" alt="Hardwood hallway installation" loading="lazy" decoding="async">
           <figcaption class="g-caption">
             <span class="g-cat">Hardwood</span>
             <span class="g-title">Long hallway run</span>
@@ -742,7 +797,7 @@
           </figcaption>
         </figure>
         <figure class="g-tile" data-cat="laminate">
-          <img src="assets/laminate-after-1024w.webp" srcset="assets/laminate-after-640w.webp 640w, assets/laminate-after-1024w.webp 1024w, assets/laminate-after-1600w.webp 1600w" sizes="(max-width: 900px) 92vw, 33vw" width="1024" height="768" alt="White laminate tile install in a bright room" loading="lazy" decoding="async">
+          <img src="assets/laminate-after-1024w.webp" srcset="assets/laminate-after-640w.webp 640w, assets/laminate-after-1024w.webp 1024w, assets/laminate-after-1600w.webp 1600w" sizes="(max-width: 540px) 92vw, (max-width: 900px) 48vw, (max-width: 1200px) 25vw, 280px" width="1024" height="768" alt="White laminate tile install in a bright room" loading="lazy" decoding="async">
           <figcaption class="g-caption">
             <span class="g-cat">Laminate</span>
             <span class="g-title">White tile laminate</span>
@@ -750,7 +805,7 @@
           </figcaption>
         </figure>
         <figure class="g-tile" data-cat="hardwood">
-          <img src="assets/hardwood-curved-1024w.webp" srcset="assets/hardwood-curved-640w.webp 640w, assets/hardwood-curved-1024w.webp 1024w, assets/hardwood-curved-1600w.webp 1600w" sizes="(max-width: 900px) 92vw, 33vw" width="1024" height="768" alt="Medium-brown hardwood floor in a room with a curved architectural nook" loading="lazy" decoding="async">
+          <img src="assets/hardwood-curved-1024w.webp" srcset="assets/hardwood-curved-640w.webp 640w, assets/hardwood-curved-1024w.webp 1024w, assets/hardwood-curved-1600w.webp 1600w" sizes="(max-width: 540px) 92vw, (max-width: 900px) 48vw, (max-width: 1200px) 25vw, 280px" width="1024" height="768" alt="Medium-brown hardwood floor in a room with a curved architectural nook" loading="lazy" decoding="async">
           <figcaption class="g-caption">
             <span class="g-cat">Hardwood</span>
             <span class="g-title">Curved nook feature</span>
@@ -758,7 +813,7 @@
           </figcaption>
         </figure>
         <figure class="g-tile g-tile--wide" data-cat="lvp">
-          <img src="assets/lvp-warm-1024w.webp" srcset="assets/lvp-warm-640w.webp 640w, assets/lvp-warm-1024w.webp 1024w, assets/lvp-warm-1600w.webp 1600w" sizes="(max-width: 900px) 92vw, 66vw" width="1024" height="768" alt="Warm-brown luxury vinyl plank installation" loading="lazy" decoding="async">
+          <img src="assets/lvp-warm-1024w.webp" srcset="assets/lvp-warm-640w.webp 640w, assets/lvp-warm-1024w.webp 1024w, assets/lvp-warm-1600w.webp 1600w" sizes="(max-width: 900px) 92vw, (max-width: 1200px) 50vw, 570px" width="1024" height="768" alt="Warm-brown luxury vinyl plank installation" loading="lazy" decoding="async">
           <figcaption class="g-caption">
             <span class="g-cat">LVP</span>
             <span class="g-title">Warm-grain LVP install</span>
@@ -766,7 +821,7 @@
           </figcaption>
         </figure>
         <figure class="g-tile" data-cat="hardwood">
-          <img src="assets/cary-kitchen-1024w.webp" srcset="assets/cary-kitchen-640w.webp 640w, assets/cary-kitchen-1024w.webp 1024w, assets/cary-kitchen-1600w.webp 1600w" sizes="(max-width: 900px) 92vw, 33vw" width="1024" height="768" alt="Hardwood kitchen floor" loading="lazy" decoding="async">
+          <img src="assets/cary-kitchen-1024w.webp" srcset="assets/cary-kitchen-640w.webp 640w, assets/cary-kitchen-1024w.webp 1024w, assets/cary-kitchen-1600w.webp 1600w" sizes="(max-width: 540px) 92vw, (max-width: 900px) 48vw, (max-width: 1200px) 25vw, 280px" width="1024" height="768" alt="Hardwood kitchen floor" loading="lazy" decoding="async">
           <figcaption class="g-caption">
             <span class="g-cat">Hardwood</span>
             <span class="g-title">Kitchen transition</span>
@@ -774,7 +829,7 @@
           </figcaption>
         </figure>
         <figure class="g-tile" data-cat="refinish">
-          <img src="assets/refinish-cary-1024w.webp" srcset="assets/refinish-cary-640w.webp 640w, assets/refinish-cary-1024w.webp 1024w, assets/refinish-cary-1600w.webp 1600w" sizes="(max-width: 900px) 92vw, 33vw" width="1024" height="768" alt="Red-brown sand-and-refinish project in Cary" loading="lazy" decoding="async">
+          <img src="assets/refinish-cary-1024w.webp" srcset="assets/refinish-cary-640w.webp 640w, assets/refinish-cary-1024w.webp 1024w, assets/refinish-cary-1600w.webp 1600w" sizes="(max-width: 540px) 92vw, (max-width: 900px) 48vw, (max-width: 1200px) 25vw, 280px" width="1024" height="768" alt="Red-brown sand-and-refinish project in Cary" loading="lazy" decoding="async">
           <figcaption class="g-caption">
             <span class="g-cat">Refinish</span>
             <span class="g-title">Sand &amp; refinish</span>
@@ -782,7 +837,7 @@
           </figcaption>
         </figure>
         <figure class="g-tile" data-cat="hardwood">
-          <img src="assets/carlisle-kitchen-1024w.webp" srcset="assets/carlisle-kitchen-640w.webp 640w, assets/carlisle-kitchen-1024w.webp 1024w, assets/carlisle-kitchen-1600w.webp 1600w" sizes="(max-width: 900px) 92vw, 33vw" width="1024" height="768" alt="Carlisle wide-plank hardwood in a kitchen with wicker barstools" loading="lazy" decoding="async">
+          <img src="assets/carlisle-kitchen-1024w.webp" srcset="assets/carlisle-kitchen-640w.webp 640w, assets/carlisle-kitchen-1024w.webp 1024w, assets/carlisle-kitchen-1600w.webp 1600w" sizes="(max-width: 540px) 92vw, (max-width: 900px) 48vw, (max-width: 1200px) 25vw, 280px" width="1024" height="768" alt="Carlisle wide-plank hardwood in a kitchen with wicker barstools" loading="lazy" decoding="async">
           <figcaption class="g-caption">
             <span class="g-cat">Hardwood</span>
             <span class="g-title">Carlisle wide plank</span>
@@ -790,7 +845,7 @@
           </figcaption>
         </figure>
         <figure class="g-tile" data-cat="">
-          <img src="assets/entry-hallway-20261002-1024w.webp" srcset="assets/entry-hallway-20261002-640w.webp 640w, assets/entry-hallway-20261002-1024w.webp 1024w, assets/entry-hallway-20261002-1600w.webp 1600w" sizes="(max-width: 900px) 92vw, 33vw" alt="Wood-look plank flooring in an entry hallway leading to a double front door" width="1024" height="1365" loading="lazy" decoding="async">
+          <img src="assets/entry-hallway-20261002-1024w.webp" srcset="assets/entry-hallway-20261002-640w.webp 640w, assets/entry-hallway-20261002-1024w.webp 1024w, assets/entry-hallway-20261002-1600w.webp 1600w" sizes="(max-width: 540px) 92vw, (max-width: 900px) 48vw, (max-width: 1200px) 25vw, 280px" alt="Wood-look plank flooring in an entry hallway leading to a double front door" width="1024" height="1365" loading="lazy" decoding="async">
           <figcaption class="g-caption">
             <span class="g-cat">Project photo</span>
             <span class="g-title">Entry hallway</span>
@@ -798,7 +853,7 @@
           </figcaption>
         </figure>
         <figure class="g-tile" data-cat="carpet">
-          <img src="assets/carpet-bedroom-1024w.webp" srcset="assets/carpet-bedroom-640w.webp 640w, assets/carpet-bedroom-1024w.webp 1024w, assets/carpet-bedroom-1600w.webp 1600w" sizes="(max-width: 900px) 92vw, 33vw" width="768" height="1024" alt="Bedroom carpet install" loading="lazy" decoding="async">
+          <img src="assets/carpet-bedroom-1024w.webp" srcset="assets/carpet-bedroom-640w.webp 480w, assets/carpet-bedroom-1024w.webp 768w, assets/carpet-bedroom-1600w.webp 1200w" sizes="(max-width: 540px) 92vw, (max-width: 900px) 48vw, (max-width: 1200px) 25vw, 280px" width="768" height="1024" alt="Bedroom carpet install" loading="lazy" decoding="async">
           <figcaption class="g-caption">
             <span class="g-cat">Carpet</span>
             <span class="g-title">Plush bedroom</span>
@@ -806,7 +861,7 @@
           </figcaption>
         </figure>
         <figure class="g-tile" data-cat="carpet">
-          <img src="assets/carpet-spindles-1024w.webp" srcset="assets/carpet-spindles-640w.webp 640w, assets/carpet-spindles-1024w.webp 1024w" sizes="(max-width: 900px) 92vw, 33vw" width="945" height="690" alt="Carpeted staircase with black metal spindles and surrounding hardwood" loading="lazy" decoding="async">
+          <img src="assets/carpet-spindles-1024w.webp" srcset="assets/carpet-spindles-640w.webp 640w, assets/carpet-spindles-1024w.webp 945w" sizes="(max-width: 540px) 92vw, (max-width: 900px) 48vw, (max-width: 1200px) 25vw, 280px" width="945" height="690" alt="Carpeted staircase with black metal spindles and surrounding hardwood" loading="lazy" decoding="async">
           <figcaption class="g-caption">
             <span class="g-cat">Carpet</span>
             <span class="g-title">Staircase with black spindles</span>
@@ -814,7 +869,7 @@
           </figcaption>
         </figure>
         <figure class="g-tile" data-cat="carpet">
-          <img src="assets/carpet-stairs-1024w.webp" srcset="assets/carpet-stairs-640w.webp 640w, assets/carpet-stairs-1024w.webp 1024w, assets/carpet-stairs-1600w.webp 1600w" sizes="(max-width: 900px) 92vw, 33vw" width="1024" height="768" alt="Carpeted staircase" loading="lazy" decoding="async">
+          <img src="assets/carpet-stairs-1024w.webp" srcset="assets/carpet-stairs-640w.webp 640w, assets/carpet-stairs-1024w.webp 1024w, assets/carpet-stairs-1600w.webp 1600w" sizes="(max-width: 540px) 92vw, (max-width: 900px) 48vw, (max-width: 1200px) 25vw, 280px" width="1024" height="768" alt="Carpeted staircase" loading="lazy" decoding="async">
           <figcaption class="g-caption">
             <span class="g-cat">Carpet</span>
             <span class="g-title">Full staircase runner</span>
@@ -822,7 +877,7 @@
           </figcaption>
         </figure>
         <figure class="g-tile" data-cat="refinish">
-          <img src="assets/refinish-during-1024w.webp" srcset="assets/refinish-during-640w.webp 640w, assets/refinish-during-1024w.webp 1024w, assets/refinish-during-1600w.webp 1600w" sizes="(max-width: 900px) 92vw, 33vw" width="1024" height="768" alt="Floor refinishing in progress" loading="lazy" decoding="async">
+          <img src="assets/refinish-during-1024w.webp" srcset="assets/refinish-during-640w.webp 640w, assets/refinish-during-1024w.webp 1024w, assets/refinish-during-1600w.webp 1600w" sizes="(max-width: 540px) 92vw, (max-width: 900px) 48vw, (max-width: 1200px) 25vw, 280px" width="1024" height="768" alt="Floor refinishing in progress" loading="lazy" decoding="async">
           <figcaption class="g-caption">
             <span class="g-cat">Refinish</span>
             <span class="g-title">Full sand &amp; refinish</span>
@@ -838,7 +893,7 @@
   </section>
 
   <!-- About -->
-  <section class="section about" id="about">
+  <section class="section about" id="about" tabindex="-1">
     <div class="container">
       <div class="about-layout">
         <div class="about-image fade-up">
@@ -926,8 +981,8 @@
   </section>
 
   <!-- Lead Capture -->
-  <section class="section lead-capture" id="quote">
-    <div class="container" id="free-estimate">
+  <section class="section lead-capture" id="quote" tabindex="-1">
+    <div class="container" id="free-estimate" tabindex="-1">
       <div class="lead-layout">
         <div class="lead-info fade-up">
           <div class="lead-badge">
@@ -1021,7 +1076,7 @@
   </section>
 
   <!-- Service Area -->
-  <section class="section service-area" id="service-area">
+  <section class="section service-area" id="service-area" tabindex="-1">
     <div class="container">
       <div class="area-layout">
         <div class="area-text fade-up">
@@ -1069,13 +1124,13 @@
   </section>
 
   <!-- FAQ -->
-  <section class="section faq" id="faq">
+  <section class="section faq" id="faq" tabindex="-1">
     <div class="container">
       <h2 class="section-label fade-up">FAQ</h2>
       <p class="section-headline fade-up">Common questions, straight answers.</p>
       <div class="faq-list">
         <div class="faq-item fade-up">
-          <button class="faq-question" id="faq-q-types" type="button" aria-expanded="false" aria-controls="faq-answer-types">
+          <button class="faq-question" id="faq-q-types" type="button" disabled aria-expanded="true" aria-controls="faq-answer-types">
             <span>What types of flooring does Flooring Hub specialize in?</span>
             <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
@@ -1084,7 +1139,7 @@
           </div>
         </div>
         <div class="faq-item fade-up">
-          <button class="faq-question" id="faq-q-leveling" type="button" aria-expanded="false" aria-controls="faq-answer-leveling">
+          <button class="faq-question" id="faq-q-leveling" type="button" disabled aria-expanded="true" aria-controls="faq-answer-leveling">
             <span>Do you offer floor leveling?</span>
             <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
@@ -1093,7 +1148,7 @@
           </div>
         </div>
         <div class="faq-item fade-up">
-          <button class="faq-question" id="faq-q-quote" type="button" aria-expanded="false" aria-controls="faq-answer-quote">
+          <button class="faq-question" id="faq-q-quote" type="button" disabled aria-expanded="true" aria-controls="faq-answer-quote">
             <span>How do I get a quote?</span>
             <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
@@ -1102,7 +1157,7 @@
           </div>
         </div>
         <div class="faq-item fade-up">
-          <button class="faq-question" id="faq-q-install" type="button" aria-expanded="false" aria-controls="faq-answer-install">
+          <button class="faq-question" id="faq-q-install" type="button" disabled aria-expanded="true" aria-controls="faq-answer-install">
             <span>Why is professional installation important?</span>
             <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
@@ -1111,7 +1166,7 @@
           </div>
         </div>
         <div class="faq-item fade-up">
-          <button class="faq-question" id="faq-q-complex" type="button" aria-expanded="false" aria-controls="faq-answer-complex">
+          <button class="faq-question" id="faq-q-complex" type="button" disabled aria-expanded="true" aria-controls="faq-answer-complex">
             <span>Can you handle complex flooring projects?</span>
             <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
@@ -1120,7 +1175,7 @@
           </div>
         </div>
         <div class="faq-item fade-up">
-          <button class="faq-question" id="faq-q-area" type="button" aria-expanded="false" aria-controls="faq-answer-area">
+          <button class="faq-question" id="faq-q-area" type="button" disabled aria-expanded="true" aria-controls="faq-answer-area">
             <span>What areas do you service?</span>
             <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
@@ -1134,10 +1189,10 @@
   </main>
 
   <!-- Contact / Footer -->
-  <footer class="footer" id="contact">
+  <footer class="footer" id="contact" tabindex="-1">
     <div class="container">
       <div class="footer-top">
-        <div class="footer-brand fade-up">
+        <div class="footer-brand fade-up" id="business">
           <img src="assets/logo.webp" alt="Flooring Hub" class="footer-logo-img" loading="lazy" decoding="async" width="84" height="56">
           <h2 class="footer-logo">Flooring Hub</h2>
           <p>North Carolina's trusted flooring specialist. Done once. Done right. Done with care.</p>
@@ -1183,7 +1238,7 @@
   </footer>
 
   <!-- Mobile Sticky CTA -->
-  <div class="mobile-cta" id="mobileCta">
+  <div class="mobile-cta" id="mobileCta" role="region" aria-label="Quick contact">
     <a href="tel:+13305730370" class="mobile-cta-btn mobile-cta-call" data-cta="mobile-call" data-config-phone>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
       Call Now

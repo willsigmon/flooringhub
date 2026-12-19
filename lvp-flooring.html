@@ -48,13 +48,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="/assets/icon.png" fetchpriority="high">
   <link rel="stylesheet" href="/styles.css">
-  <script src="/lib/site-config.js"></script>
+  <script defer src="/lib/site-config.js"></script>
   <script defer src="/_vercel/insights/script.js"></script>
 
 
-  <link rel="preload" as="image" href="/assets/lvp-warm-1024w.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="/assets/lvp-warm-640w.webp" imagesrcset="/assets/lvp-warm-640w.webp 640w, /assets/lvp-warm-1024w.webp 1024w, /assets/lvp-warm-1600w.webp 1600w" imagesizes="(max-width: 600px) 88vw, (max-width: 768px) 520px, (max-width: 1280px) 60vw, 768px" fetchpriority="high">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -68,9 +67,16 @@
       "description": "Explore wood-look luxury vinyl plank installation from Flooring Hub in Raleigh, Durham and Cary. See existing LVP work and request a free in-home estimate.",
       "provider": {
         "@type": "HomeAndConstructionBusiness",
+        "@id": "https://www.flooringhubnc.com/#business",
         "name": "Flooring Hub",
         "url": "https://www.flooringhubnc.com/",
-        "telephone": "+13305730370"
+        "telephone": "+13305730370",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Raleigh",
+          "addressRegion": "NC",
+          "addressCountry": "US"
+        }
       },
       "areaServed": [
         {
@@ -158,8 +164,11 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <nav class="nav" id="nav">
     <div class="nav-inner">
-      <a href="/" class="nav-logo" aria-label="Flooring Hub — home">
-        <img src="/assets/icon.png" alt="" class="logo-mark" loading="eager" decoding="async" width="446" height="446">
+      <a href="/" class="nav-logo" aria-label="Flooring Hub — The Flooring Guru, home">
+        <picture>
+          <source srcset="/assets/icon-112w.webp" type="image/webp">
+          <img src="/assets/icon.png" alt="" class="logo-mark" loading="eager" decoding="async" width="56" height="56">
+        </picture>
         <span class="logo-wordmark">
           <span class="logo-wordmark-primary">Flooring Hub</span>
           <span class="logo-wordmark-sub">The Flooring Guru</span>
@@ -182,7 +191,7 @@
   <main id="main" tabindex="-1">
   <section class="hero" id="hero">
     <div class="hero-grid">
-      <div class="hero-copy">
+      <div class="hero-copy" id="service">
         <nav aria-label="Breadcrumb" class="hero-sub"><a href="/" class="btn btn-outline-light">Home</a> / <a href="/services" class="btn btn-outline-light">Services</a> / <span aria-current="page">Luxury Vinyl Plank Installation</span></nav>
         <h1 class="hero-title">Luxury Vinyl Plank Installation</h1>
         <p class="hero-sub">Luxury vinyl plank brings a wood-look finish to your home. Flooring Hub offers LVP installation across Raleigh, Durham, Cary and the Triangle, with material selection and installation handled directly with Tom Smith.</p>
@@ -194,7 +203,11 @@
       <div class="hero-feature">
         <div class="hero-feature-frame">
           <div class="hero-feature-img-wrap">
-            <img src="/assets/lvp-warm-1024w.webp" alt="Warm-brown luxury vinyl plank installation in Raleigh" class="hero-feature-img is-active" loading="eager" decoding="async" fetchpriority="high">
+            <img src="/assets/lvp-warm-640w.webp"
+                 srcset="/assets/lvp-warm-640w.webp 640w, /assets/lvp-warm-1024w.webp 1024w, /assets/lvp-warm-1600w.webp 1600w"
+                 sizes="(max-width: 600px) 88vw, (max-width: 768px) 520px, (max-width: 1280px) 60vw, 768px"
+                 width="1024" height="768"
+                 alt="Warm-brown luxury vinyl plank installation in Raleigh" class="hero-feature-img is-active" loading="eager" decoding="async" fetchpriority="high">
           </div>
         </div>
       </div>
@@ -288,7 +301,7 @@
       </div>
     </div>
   </footer>
-  <script src="/lib/nav-a11y.js"></script>
-  <script src="/main.js"></script>
+  <script defer src="/lib/nav-a11y.js"></script>
+  <script defer src="/main.js"></script>
 </body>
 </html>
