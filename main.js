@@ -5,7 +5,8 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
-  var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var motionQuery = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  var prefersReducedMotion = motionQuery && motionQuery.matches;
 
   // ---- Scroll Animations (IntersectionObserver) ----
   // Stagger children in grids automatically
@@ -22,21 +23,25 @@ document.addEventListener('DOMContentLoaded', function () {
     applyStagger(grid);
   });
 
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
-      }
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.12,
+      rootMargin: '0px 0px -30px 0px'
     });
-  }, {
-    threshold: 0.12,
-    rootMargin: '0px 0px -30px 0px'
-  });
 
-  document.querySelectorAll('.fade-up, .fade-right, .scale-in, .section-label').forEach(function (el) {
-    observer.observe(el);
-  });
+    document.querySelectorAll('.fade-up, .fade-right, .scale-in, .section-label').forEach(function (el) {
+      observer.observe(el);
+    });
+    // Never leave content transparent if the deferred script fails to arrive.
+    document.documentElement.classList.add('reveal-ready');
+  }
 
   // ---- Nav and mobile sticky CTA ----
   var nav = document.getElementById('nav');
@@ -50,13 +55,49 @@ document.addEventListener('DOMContentLoaded', function () {
     if (mobileCta) mobileCta.classList.toggle('visible', showCta);
   }, { passive: true });
 
+  // Motion is an enhancement. A paused strip becomes a keyboard-scrollable
+  // single set, starting as close as possible to the card already in view.
+  document.querySelectorAll('.motion-toggle').forEach(function (button) {
+    var target = document.getElementById(button.getAttribute('aria-controls'));
+    var track = target.querySelector('.t-track, .trust-track');
+    var paused = false;
+
+    function syncMotion() {
+      var reduced = motionQuery && motionQuery.matches;
+      var playing = !reduced && !paused;
+      var offset = 0;
+      if (track && !playing && target.classList.contains('is-running')) {
+        offset = target.getBoundingClientRect().left - track.getBoundingClientRect().left;
+      }
+      target.classList.toggle('is-running', playing);
+      if (track) {
+        target.tabIndex = playing ? -1 : 0;
+        target.scrollLeft = offset;
+      }
+      button.hidden = Boolean(reduced);
+      button.classList.toggle('is-paused', !playing);
+      button.title = (playing ? 'Pause ' : 'Resume ') + button.dataset.motion;
+      button.setAttribute('aria-label', button.title);
+    }
+
+    button.addEventListener('click', function () {
+      paused = !paused;
+      syncMotion();
+    });
+    if (motionQuery && motionQuery.addEventListener) motionQuery.addEventListener('change', syncMotion);
+    syncMotion();
+  });
+
   // ---- Hero feature image crossfade rotator ----
   var heroImages = document.querySelectorAll('.hero-feature-img');
-  if (heroImages.length > 1 && !prefersReducedMotion) {
+  var slides = document.getElementById('heroSlides');
+  if (heroImages.length > 1 && slides) {
     var activeHero = heroImages[0];
     var nextHeroIndex = 0;
     setInterval(function () {
-      if (document.hidden || activeHero.getBoundingClientRect().bottom <= 0) return;
+      if (document.hidden || !slides.classList.contains('is-running')) return;
+      var frame = slides.getBoundingClientRect();
+      if (frame.bottom <= 0 || frame.top >= window.innerHeight) return;
       nextHeroIndex = (nextHeroIndex + 1) % heroImages.length;
       var next = heroImages[nextHeroIndex];
       if (!next.hasAttribute('src')) {
@@ -65,9 +106,11 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       // Keep the current photo painted if the next request is slow or fails.
       next.decode().then(function () {
-        if (document.hidden || next !== heroImages[nextHeroIndex]) return;
+        if (document.hidden || !slides.classList.contains('is-running') || next !== heroImages[nextHeroIndex]) return;
         activeHero.classList.remove('is-active');
+        activeHero.setAttribute('aria-hidden', 'true');
         next.classList.add('is-active');
+        next.removeAttribute('aria-hidden');
         activeHero = next;
       }, function () { /* Try the following slide at the next interval. */ });
     }, 5500);
@@ -75,7 +118,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // ---- Stat counter animation ----
   var statNums = document.querySelectorAll('.stat-num');
-  if (statNums.length > 0 && !prefersReducedMotion) {
+  if (statNums.length > 0 && !prefersReducedMotion && 'IntersectionObserver' in window) {
     var statsObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
@@ -400,56 +443,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
   initPlaceholderLinks();
 
-  // ---- Mobile nav toggle ----
-  var toggle = document.getElementById('navToggle');
-  var links = document.getElementById('navLinks');
-  var navA11y = window.FLOORING_HUB_NAV_A11Y;
-
-  if (toggle && links && navA11y) {
-    navA11y.applyNavOpen(toggle, links, false);
-
-    toggle.addEventListener('click', function () {
-      navA11y.applyNavOpen(toggle, links, !links.classList.contains('open'));
-    });
-
-    links.querySelectorAll('a').forEach(function (link) {
-      link.addEventListener('click', function () {
-        navA11y.applyNavOpen(toggle, links, false);
-      });
-    });
-
-    // This is a disclosure, not a modal. Don't leave it covering the next tab stop.
-    function closeOutsideMenu(event) {
-      if (links.classList.contains('open') && !toggle.contains(event.target) && !links.contains(event.target)) {
-        navA11y.applyNavOpen(toggle, links, false);
-      }
-    }
-    document.addEventListener('focusin', closeOutsideMenu);
-    document.addEventListener('click', closeOutsideMenu);
-
-    document.addEventListener('keydown', function (event) {
-      if (navA11y.shouldCloseNavOnKey(event.key) && links.classList.contains('open')) {
-        navA11y.applyNavOpen(toggle, links, false);
-        toggle.focus();
-      }
-    });
-  }
-
-  // ---- FAQ Accordion ----
-  document.querySelectorAll('.faq-question').forEach(function (btn) {
+  // Without this enhancement the answers are ordinary, visible content.
+  var questions = document.querySelectorAll('.faq-question');
+  questions.forEach(function (btn) {
+    btn.disabled = false;
+    btn.setAttribute('aria-expanded', 'false');
     btn.addEventListener('click', function () {
-      var item = btn.parentElement;
-      var isOpen = item.classList.contains('open');
-
-      document.querySelectorAll('.faq-item').forEach(function (faq) {
-        faq.classList.remove('open');
-        faq.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+      var expand = btn.getAttribute('aria-expanded') === 'false';
+      questions.forEach(function (question) {
+        question.setAttribute('aria-expanded', String(question === btn && expand));
       });
-
-      if (!isOpen) {
-        item.classList.add('open');
-        btn.setAttribute('aria-expanded', 'true');
-      }
     });
   });
 
@@ -543,7 +546,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // Initial nudge hint on first viewport entry
-    if (!prefersReducedMotion) {
+    if (!prefersReducedMotion && 'IntersectionObserver' in window) {
       var baObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {

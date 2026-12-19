@@ -94,6 +94,23 @@ test('sitemap lists each indexable canonical once', () => {
   assert.ok(read('robots.txt').includes('Sitemap: ' + origin + '/sitemap.xml'));
 });
 
+test('every public page has a skip destination, ordered headings and unambiguous control targets', () => {
+  for (const file of pages) {
+    const html = read(file);
+    assert.match(html, /<a\b[^>]*class="skip-link"[^>]*href="#main"/, file);
+    assert.match(html, /<main\b[^>]*id="main"[^>]*tabindex="-1"/, file);
+    const levels = [...html.matchAll(/<h([1-6])\b/g)].map(match => Number(match[1]));
+    assert.equal(levels[0], 1, file);
+    assert.equal(levels.filter(level => level === 1).length, 1, file);
+    assert.ok(levels.every((level, i) => !i || level <= levels[i - 1] + 1), file);
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(new Set(ids).size, ids.length, file + ': duplicate IDs');
+    for (const [, references] of html.matchAll(/\saria-(?:controls|labelledby|describedby)="([^"]+)"/g)) {
+      for (const id of references.split(/\s+/)) assert.ok(ids.includes(id), file + ': missing #' + id);
+    }
+  }
+});
+
 test('both LLM guides and the read-only WebMCP tools agree with public business data', async () => {
   const mcp = JSON.parse(read('.well-known/mcp.json'));
   assert.equal(mcp.url + '/', business.url);
