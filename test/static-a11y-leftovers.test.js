@@ -53,7 +53,9 @@ describe("homepage leftover a11y + honest copy", () => {
     assert.match(html, /<main id="main" tabindex="-1">/);
     assert.match(html, /aria-expanded="false"/);
     assert.match(html, /aria-controls="navLinks"/);
-    assert.match(read("main.js"), /if \(anchor\.classList\.contains\('skip-link'\)\) return;/);
+    // Leave hash, history and focus management to native fragment navigation.
+    assert.doesNotMatch(read("main.js"), /querySelectorAll\(['"]a\[href\^=["']#/);
+    assert.match(html, /id="free-estimate" tabindex="-1"/);
   });
 
   it("keeps the FAQ types answer residential and honest", () => {

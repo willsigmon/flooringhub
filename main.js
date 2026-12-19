@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // ---- Stat counter animation ----
   var statNums = document.querySelectorAll('.stat-num');
-  if (statNums.length > 0) {
+  if (statNums.length > 0 && !prefersReducedMotion) {
     var statsObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
@@ -418,6 +418,15 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     });
 
+    // This is a disclosure, not a modal. Don't leave it covering the next tab stop.
+    function closeOutsideMenu(event) {
+      if (links.classList.contains('open') && !toggle.contains(event.target) && !links.contains(event.target)) {
+        navA11y.applyNavOpen(toggle, links, false);
+      }
+    }
+    document.addEventListener('focusin', closeOutsideMenu);
+    document.addEventListener('click', closeOutsideMenu);
+
     document.addEventListener('keydown', function (event) {
       if (navA11y.shouldCloseNavOnKey(event.key) && links.classList.contains('open')) {
         navA11y.applyNavOpen(toggle, links, false);
@@ -444,32 +453,16 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  // ---- Smooth scroll for anchor links ----
-  document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
-    if (anchor.classList.contains('skip-link')) return;
-    anchor.addEventListener('click', function (e) {
-      var targetId = this.getAttribute('href');
-      if (targetId === '#') return;
-      var target = document.querySelector(targetId);
-      if (target) {
-        e.preventDefault();
-        var offset = nav.offsetHeight + 20;
-        var top = target.getBoundingClientRect().top + window.pageYOffset - offset;
-        window.scrollTo({ top: top, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-      }
-    });
-  });
-
   // ---- Before / After comparison slider ----
   var baSlider = document.querySelector('[data-ba]');
   if (baSlider) {
     var baHandle = baSlider.querySelector('.ba-handle');
-    var baBefore = baSlider.querySelector('.ba-before img, .ba-before');
     var baBeforeImg = baSlider.querySelector('.ba-before');
     var baAfterImg = baSlider.querySelector('.ba-after');
     var baCaption = document.querySelector('[data-ba-caption]');
     var baTabs = document.querySelectorAll('[data-ba-tab]');
     var baDragging = false;
+    var baInteracted = false;
     var baRafPending = false;
     var baNextPct = 50;
 
@@ -502,6 +495,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function onDown(e) {
+      baInteracted = true;
       baDragging = true;
       scheduleBaPos(pointFromEvent(e));
       document.body.style.cursor = 'ew-resize';
@@ -519,12 +513,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Keyboard support on the handle
     if (baHandle) {
+      baHandle.addEventListener('focus', function () { baInteracted = true; });
       baHandle.addEventListener('keydown', function (e) {
-        var current = parseFloat(getComputedStyle(baSlider).getPropertyValue('--ba-pos')) || 50;
-        if (e.key === 'ArrowLeft') { setBaPos(current - 4); e.preventDefault(); }
-        if (e.key === 'ArrowRight') { setBaPos(current + 4); e.preventDefault(); }
-        if (e.key === 'Home') { setBaPos(0); e.preventDefault(); }
-        if (e.key === 'End') { setBaPos(100); e.preventDefault(); }
+        var current = Number(baHandle.getAttribute('aria-valuenow'));
+        switch (e.key) {
+          case 'ArrowLeft': case 'ArrowDown': setBaPos(current - 4); break;
+          case 'ArrowRight': case 'ArrowUp': setBaPos(current + 4); break;
+          case 'Home': setBaPos(0); break;
+          case 'End': setBaPos(100); break;
+          default: return;
+        }
+        e.preventDefault();
       });
     }
 
@@ -548,9 +547,11 @@ document.addEventListener('DOMContentLoaded', function () {
       var baObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {
-            setBaPos(60);
-            setTimeout(function () { setBaPos(40); }, 550);
-            setTimeout(function () { setBaPos(50); }, 1100);
+            if (!baInteracted) {
+              setBaPos(60);
+              setTimeout(function () { if (!baInteracted) setBaPos(40); }, 550);
+              setTimeout(function () { if (!baInteracted) setBaPos(50); }, 1100);
+            }
             baObserver.unobserve(entry.target);
           }
         });

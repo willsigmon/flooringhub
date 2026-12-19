@@ -37,6 +37,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Native fragment navigation and keyboard focus must clear the fixed header. */
+  scroll-padding-top: 104px;
   font-size: 16px;
   /* body{overflow-x:hidden} below doesn't stop a fixed-position, off-canvas
      element (e.g. .nav-links) from still counting toward
@@ -102,13 +104,27 @@ summary:focus-visible {
   outline-offset: 3px;
 }
 
-#main,
-#free-estimate {
-  scroll-margin-top: 88px;
-}
-
 #main:focus {
   outline: none;
+}
+
+.nav :focus-visible,
+.hero :focus-visible,
+.service-hero :focus-visible,
+.footer :focus-visible,
+.mobile-cta :focus-visible,
+.cta-banner :focus-visible {
+  outline-color: var(--white);
+}
+
+.form-note a,
+.thank-you-note a,
+.about-text a,
+.service-card-body a,
+.service-hero-content h3 a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
 }
 
 .container {
@@ -784,12 +800,6 @@ h1, h2, h3, h4 {
   align-items: center;
   gap: 2px;
   flex-shrink: 0;
-  opacity: 0.78;
-  transition: opacity 0.3s;
-}
-
-.trust-logo-item:hover {
-  opacity: 1;
 }
 
 .tl-brand {
@@ -916,7 +926,8 @@ h1, h2, h3, h4 {
 .service-hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(28,28,30,0.88) 0%, rgba(28,28,30,0.5) 50%, transparent 100%);
+  /* Keep the text column legible even when the photo is cropped on mobile. */
+  background: linear-gradient(90deg, rgba(28,28,30,0.92), rgba(28,28,30,0.74) 540px, transparent 100%);
 }
 
 .service-hero-content {
@@ -947,7 +958,7 @@ h1, h2, h3, h4 {
 
 .service-hero-content p {
   font-size: 0.95rem;
-  color: rgba(255,255,255,0.6);
+  color: rgba(255,255,255,0.92);
   line-height: 1.7;
   margin-bottom: 28px;
 }
@@ -1437,20 +1448,6 @@ h1, h2, h3, h4 {
   transform: scale(1.08);
 }
 
-.g-tile::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(20, 20, 22, 0.88) 0%, rgba(20, 20, 22, 0.2) 50%, transparent 80%);
-  opacity: 0;
-  transition: opacity 0.45s var(--transition);
-  z-index: 1;
-}
-
-.g-tile:hover::before {
-  opacity: 1;
-}
-
 .g-caption {
   position: absolute;
   left: 22px;
@@ -1466,7 +1463,17 @@ h1, h2, h3, h4 {
   pointer-events: none;
 }
 
-.g-tile:hover .g-caption {
+/* Anchor the scrim to the caption, not the photo height: titles can wrap. */
+.g-caption::before {
+  content: '';
+  position: absolute;
+  inset: -48px -22px -22px;
+  background: linear-gradient(transparent, rgba(20,20,22,0.85) 48px, rgba(20,20,22,0.92));
+  z-index: -1;
+}
+
+.g-tile:hover .g-caption,
+.gallery:has(.g-pill:focus-visible) .g-caption {
   opacity: 1;
   transform: translateY(0);
 }
@@ -1554,8 +1561,10 @@ h1, h2, h3, h4 {
   }
   .g-tile--hero,
   .g-tile--wide { grid-column: span 1; grid-row: span 1; }
+}
+
+@media (max-width: 540px), (hover: none) {
   .g-caption { opacity: 1; transform: none; }
-  .g-tile::before { opacity: 0.85; }
 }
 
 /* About */
@@ -1577,6 +1586,7 @@ h1, h2, h3, h4 {
 
 .about-photo {
   width: 100%;
+  height: auto;
   aspect-ratio: 3/4;
   object-fit: cover;
   object-position: center 15%;
@@ -1768,7 +1778,7 @@ h1, h2, h3, h4 {
 .thank-you-wrap {
   max-width: 760px;
   margin: 0 auto;
-  padding: 52px;
+  padding: clamp(20px, 6vw, 52px);
   background: var(--white);
   border: 1px solid rgba(0, 0, 0, 0.06);
 }
@@ -1804,6 +1814,7 @@ h1, h2, h3, h4 {
 }
 
 .thank-you-note {
+  overflow-wrap: anywhere;
   margin-top: 24px;
   padding-top: 22px;
   border-top: 1px solid rgba(0, 0, 0, 0.08);
@@ -1865,7 +1876,7 @@ h1, h2, h3, h4 {
   font-size: 0.92rem;
   color: var(--charcoal);
   background: var(--white);
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--silver);
   border-radius: 0;
   transition: border-color 0.3s, box-shadow 0.3s;
   -webkit-appearance: none;
@@ -1882,7 +1893,7 @@ h1, h2, h3, h4 {
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
-  outline: none;
+  outline: 2px solid var(--accent);
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(168, 144, 96, 0.12);
 }
@@ -2337,11 +2348,13 @@ h1, h2, h3, h4 {
 
 .faq-answer {
   display: grid;
+  visibility: hidden;
   grid-template-rows: 0fr;
   transition: grid-template-rows 0.35s var(--transition);
 }
 
 .faq-item.open .faq-answer {
+  visibility: visible;
   grid-template-rows: 1fr;
 }
 
@@ -2516,8 +2529,7 @@ h1, h2, h3, h4 {
   font-family: var(--font-heading);
   font-size: 3rem;
   font-weight: 700;
-  color: var(--accent);
-  opacity: 0.25;
+  color: var(--accent-light);
   line-height: 1;
   margin-bottom: 16px;
 }
@@ -2731,6 +2743,7 @@ h1, h2, h3, h4 {
    ============================================ */
 .mobile-cta {
   display: none;
+  visibility: hidden;
   position: fixed;
   bottom: 0;
   left: 0;
@@ -2745,6 +2758,7 @@ h1, h2, h3, h4 {
 }
 
 .mobile-cta.visible {
+  visibility: visible;
   transform: translateY(0);
 }
 
@@ -2889,6 +2903,14 @@ h1, h2, h3, h4 {
   html.js .scale-in.visible {
     opacity: 1;
     transform: scale(1);
+  }
+
+  /* Tab can enter a section before the reveal observer or its stagger delay. */
+  html.js :is(.fade-up, .fade-right, .scale-in, .hero-trust):focus-within {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
 
@@ -3065,45 +3087,47 @@ h1, h2, h3, h4 {
     grid-template-columns: 1fr 1fr;
     gap: 40px;
   }
-}
 
-@media (max-width: 768px) {
-  .section { padding: 56px 0; }
-
+  /* Use the disclosure before desktop links run out of room on tablets. */
   .nav-toggle { display: flex; }
 
-  .nav-links {
-    position: fixed;
-    top: 0;
+  .nav-toggle + .nav-links {
+    position: absolute;
+    top: 100%;
     right: 0;
-    width: 280px;
-    height: 100vh;
+    width: min(280px, 100%);
+    height: calc(100vh - 100%);
+    height: calc(100dvh - 100%);
+    overflow-y: auto;
+    visibility: hidden;
     background: var(--charcoal);
     flex-direction: column;
-    justify-content: center;
-    gap: 28px;
-    padding: 40px;
-    /* transform instead of right:-100% -- an off-canvas panel positioned with
-       `right` still counts toward document.documentElement.scrollWidth even
-       fully off-screen, causing real (if invisible) horizontal overflow on
-       mobile. transform is paint-only and never affects layout/scrollWidth. */
+    justify-content: safe center;
+    gap: 12px;
+    padding: 24px;
     transform: translateX(100%);
     transition: transform 0.4s var(--transition);
   }
 
-  .nav-links.open {
+  .nav-toggle + .nav-links.open {
+    visibility: visible;
     transform: translateX(0);
   }
 
-  .nav-links a {
+  .nav-toggle + .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     font-size: 1.1rem;
     color: rgba(255, 255, 255, 0.8);
   }
+}
 
-  .nav-cta {
-    width: 100%;
-    text-align: center;
-  }
+@media (max-width: 768px) {
+  html:has(.mobile-cta) { scroll-padding-bottom: 88px; }
+  html:has(.legal-nav) { scroll-padding-top: 132px; }
+  .section { padding: 56px 0; }
+  main.lead-capture { padding-top: 96px; }
 
   .features-grid,
   .services-grid,
@@ -3210,6 +3234,18 @@ h1, h2, h3, h4 {
     width: 100%;
   }
 
+  .miss-actions .btn {
+    padding-inline: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  nav.hero-sub .btn {
+    width: auto;
+    padding-inline: 14px;
+    font-size: 0.76rem;
+    vertical-align: middle;
+  }
+
   .about-stats {
     flex-direction: column;
     gap: 20px;
@@ -3290,7 +3326,7 @@ h1, h2, h3, h4 {
 
 @media (max-width: 720px) {
   .miss-page-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 }
