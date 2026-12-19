@@ -124,3 +124,29 @@ test('both LLM guides and the read-only WebMCP tools agree with public business 
     for (const { source } of rewrites) assert.ok(urls.includes(origin + source), file + ': ' + source);
   }
 });
+
+test('images reserve space and only the active hero gets a matching high-priority preload', () => {
+  const attr = (tag, name) => tag.match(new RegExp('\\s' + name + '="([^"]*)"'))?.[1];
+  for (const file of pages) {
+    const html = read(file);
+    const images = html.match(/<img\b[^>]*>/g) || [];
+    const preloads = html.match(/<link\b[^>]*as="image"[^>]*>/g) || [];
+    const hero = file === 'index.html' || route(file).startsWith('/services');
+    assert.equal(preloads.length, hero ? 1 : 0, file);
+    assert.equal(images.filter(img => img.includes('hero-feature-img is-active')).length, preloads.length, file);
+    for (const img of images) {
+      const label = file + ': ' + (attr(img, 'src') || attr(img, 'data-src'));
+      assert.ok(Number(attr(img, 'width')) > 0 && Number(attr(img, 'height')) > 0, label);
+      assert.notEqual(attr(img, 'alt'), undefined, label);
+      const active = img.includes('hero-feature-img is-active');
+      assert.equal(attr(img, 'loading'), active || img.includes('logo-mark') ? 'eager' : 'lazy', label);
+      assert.equal(attr(img, 'fetchpriority') === 'high', active, label);
+      if (!active) continue;
+      assert.ok(attr(img, 'alt') && attr(img, 'srcset') && attr(img, 'sizes'), label);
+      assert.equal(attr(preloads[0], 'fetchpriority'), 'high', label);
+      assert.equal(attr(preloads[0], 'href'), attr(img, 'src'), label);
+      assert.equal(attr(preloads[0], 'imagesrcset'), attr(img, 'srcset'), label);
+      assert.equal(attr(preloads[0], 'imagesizes'), attr(img, 'sizes'), label);
+    }
+  }
+});

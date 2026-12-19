@@ -53,22 +53,23 @@ document.addEventListener('DOMContentLoaded', function () {
   // ---- Hero feature image crossfade rotator ----
   var heroImages = document.querySelectorAll('.hero-feature-img');
   if (heroImages.length > 1 && !prefersReducedMotion) {
-    var hydrateDeferredHeroSlides = function () {
-      heroImages.forEach(function (img) {
-        if (!img.getAttribute('src') && img.dataset.src) {
-          if (img.dataset.srcset) img.setAttribute('srcset', img.dataset.srcset);
-          img.setAttribute('src', img.dataset.src);
-        }
-      });
-    };
-    window.addEventListener('load', hydrateDeferredHeroSlides, { once: true });
-    var heroIdx = 0;
+    var activeHero = heroImages[0];
+    var nextHeroIndex = 0;
     setInterval(function () {
-      if (document.hidden) return;
-      hydrateDeferredHeroSlides();
-      heroImages[heroIdx].classList.remove('is-active');
-      heroIdx = (heroIdx + 1) % heroImages.length;
-      heroImages[heroIdx].classList.add('is-active');
+      if (document.hidden || activeHero.getBoundingClientRect().bottom <= 0) return;
+      nextHeroIndex = (nextHeroIndex + 1) % heroImages.length;
+      var next = heroImages[nextHeroIndex];
+      if (!next.hasAttribute('src')) {
+        next.srcset = next.dataset.srcset;
+        next.src = next.dataset.src;
+      }
+      // Keep the current photo painted if the next request is slow or fails.
+      next.decode().then(function () {
+        if (document.hidden || next !== heroImages[nextHeroIndex]) return;
+        activeHero.classList.remove('is-active');
+        next.classList.add('is-active');
+        activeHero = next;
+      }, function () { /* Try the following slide at the next interval. */ });
     }, 5500);
   }
 
