@@ -68,9 +68,16 @@
       "description": "Compare hardwood, LVP, laminate, carpet and hardwood refinishing from Flooring Hub. Serving Raleigh, Durham and Cary with free in-home estimates.",
       "provider": {
         "@type": "HomeAndConstructionBusiness",
+        "@id": "https://www.flooringhubnc.com/#business",
         "name": "Flooring Hub",
         "url": "https://www.flooringhubnc.com/",
-        "telephone": "+13305730370"
+        "telephone": "+13305730370",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Raleigh",
+          "addressRegion": "NC",
+          "addressCountry": "US"
+        }
       },
       "areaServed": [
         {
@@ -135,6 +142,7 @@
             "itemOffered": {
               "@type": "Service",
               "name": "Hardwood Flooring Installation",
+              "@id": "https://www.flooringhubnc.com/services/hardwood#service",
               "url": "https://www.flooringhubnc.com/services/hardwood"
             }
           },
@@ -143,6 +151,7 @@
             "itemOffered": {
               "@type": "Service",
               "name": "Luxury Vinyl Plank Installation",
+              "@id": "https://www.flooringhubnc.com/services/lvp#service",
               "url": "https://www.flooringhubnc.com/services/lvp"
             }
           },
@@ -151,6 +160,7 @@
             "itemOffered": {
               "@type": "Service",
               "name": "Hardwood Floor Refinishing",
+              "@id": "https://www.flooringhubnc.com/services/refinishing#service",
               "url": "https://www.flooringhubnc.com/services/refinishing"
             }
           },
@@ -159,6 +169,7 @@
             "itemOffered": {
               "@type": "Service",
               "name": "Laminate Flooring Installation",
+              "@id": "https://www.flooringhubnc.com/services/laminate#service",
               "url": "https://www.flooringhubnc.com/services/laminate"
             }
           },
@@ -167,6 +178,7 @@
             "itemOffered": {
               "@type": "Service",
               "name": "Carpet Installation",
+              "@id": "https://www.flooringhubnc.com/services/carpet#service",
               "url": "https://www.flooringhubnc.com/services/carpet"
             }
           }
@@ -222,7 +234,7 @@
   <main id="main" tabindex="-1">
   <section class="hero" id="hero">
     <div class="hero-grid">
-      <div class="hero-copy">
+      <div class="hero-copy" id="service">
         <nav aria-label="Breadcrumb" class="hero-sub"><a href="/" class="btn btn-outline-light">Home</a> / <span aria-current="page">Services</span></nav>
         <h1 class="hero-title">Flooring Installation &amp; Refinishing</h1>
         <p class="hero-sub">Find the right starting point for your flooring project. Flooring Hub installs hardwood, luxury vinyl plank, laminate and carpet, and offers hardwood floor refinishing for homes across Raleigh, Durham, Cary and the Triangle.</p>

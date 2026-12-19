@@ -44,15 +44,10 @@ describe('leftover empty states and honest copy', () => {
     assert.match(read('index.html'), /lead-form-validate\.js/);
   });
 
-  it('keeps JSON-LD review count aligned with the unique testimonials on the page', () => {
+  it('keeps all nine testimonials without turning selected quotes into a rating', () => {
     const home = read('index.html');
-    const names = uniqueTestimonialNames(home);
-    assert.equal(names.length, 9);
-    assert.match(home, /"reviewCount": "9"/);
-    for (const name of names) {
-      assert.match(home, new RegExp(`"name": "${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
-    }
-    assert.doesNotMatch(home, /"reviewCount": "1[0-9]"/);
+    assert.equal(uniqueTestimonialNames(home).length, 9);
+    assert.doesNotMatch(home, /"aggregateRating"|"reviewCount"|"ratingValue"/);
   });
 
   it('stops the privacy page from inventing subcontractors or a budget field', () => {
