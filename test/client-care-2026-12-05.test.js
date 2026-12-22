@@ -13,15 +13,15 @@ describe('client-care 2026-12-05: home CTAs, LCP, and NWFA links', () => {
   const home = read('index.html');
   const hardwood = read('hardwood-flooring.html');
 
-  it('links hero and post-services "Get a free estimate" buttons to #free-estimate and exposes the five service links', () => {
+  it('links hero and post-services "Get a free estimate" buttons to #free-estimate and links to all five services', () => {
     assert.match(home, /id="free-estimate"/);
     assert.match(home, /<a href="#free-estimate"[^>]*data-cta="hero-primary"[^>]*>Get a free estimate<\/a>/);
     assert.match(home, /<a href="#free-estimate"[^>]*data-cta="services-free-estimate"[^>]*>Get a free estimate<\/a>/);
 
-    const servicesFooter = home.match(/<div class="services-footer[\s\S]*?<\/div>\s*<\/div>\s*<\/section>/);
-    assert.ok(servicesFooter, 'services-footer block should exist in #services');
+    const services = home.match(/<section class="section services" id="services">[\s\S]*?<\/section>/);
+    assert.ok(services, '#services section should exist');
     for (const route of ['/services/hardwood', '/services/lvp', '/services/laminate', '/services/refinishing', '/services/carpet']) {
-      assert.ok(servicesFooter[0].includes(`href="${route}"`), `services-footer links to ${route}`);
+      assert.ok(services[0].includes(`href="${route}"`), `#services links to ${route}`);
     }
   });
 

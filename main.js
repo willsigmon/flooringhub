@@ -1,6 +1,6 @@
 /* ============================================
    FLOORING HUB - Main JavaScript
-   Premium animations, parallax, counters
+   Scroll reveals, gallery, estimate form
    ============================================ */
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // Observe grids for staggering
-  document.querySelectorAll('.features-grid, .services-grid, .testimonial-grid, .exclusives-grid').forEach(function (grid) {
+  document.querySelectorAll('.services-grid, .testimonial-grid, .exclusives-grid').forEach(function (grid) {
     applyStagger(grid);
   });
 
@@ -50,6 +50,14 @@ document.addEventListener('DOMContentLoaded', function () {
     if (mobileCta) mobileCta.classList.toggle('visible', showCta);
   }, { passive: true });
 
+  // The bar offers the estimate form, so it steps aside while the form is on screen.
+  var leadFormWrap = document.querySelector('.lead-form-wrap');
+  if (mobileCta && leadFormWrap) {
+    new IntersectionObserver(function (entries) {
+      mobileCta.classList.toggle('at-form', entries[entries.length - 1].isIntersecting);
+    }).observe(leadFormWrap);
+  }
+
   // ---- Hero feature image crossfade rotator ----
   var heroImages = document.querySelectorAll('.hero-feature-img');
   if (heroImages.length > 1 && !prefersReducedMotion) {
@@ -70,68 +78,6 @@ document.addEventListener('DOMContentLoaded', function () {
       heroIdx = (heroIdx + 1) % heroImages.length;
       heroImages[heroIdx].classList.add('is-active');
     }, 5500);
-  }
-
-  // ---- Stat counter animation ----
-  var statNums = document.querySelectorAll('.stat-num');
-  if (statNums.length > 0) {
-    var statsObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          animateCounter(entry.target);
-          statsObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.5 });
-
-    statNums.forEach(function (el) {
-      statsObserver.observe(el);
-    });
-  }
-
-  function animateCounter(el) {
-    var text = el.textContent.trim();
-    var suffix = '';
-    var target = 0;
-
-    // Parse "25+", "500+", "5.0"
-    if (text.indexOf('+') !== -1) {
-      suffix = '+';
-      target = parseInt(text.replace('+', ''), 10);
-    } else if (text.indexOf('.') !== -1) {
-      target = parseFloat(text);
-      suffix = '';
-    } else {
-      target = parseInt(text, 10);
-    }
-
-    var isFloat = text.indexOf('.') !== -1;
-    var duration = 1200;
-    var start = performance.now();
-
-    el.classList.add('counting');
-
-    function step(now) {
-      var elapsed = now - start;
-      var progress = Math.min(elapsed / duration, 1);
-      // Ease out cubic
-      var ease = 1 - Math.pow(1 - progress, 3);
-      var current = ease * target;
-
-      if (isFloat) {
-        el.textContent = current.toFixed(1) + suffix;
-      } else {
-        el.textContent = Math.floor(current) + suffix;
-      }
-
-      if (progress < 1) {
-        requestAnimationFrame(step);
-      } else {
-        el.textContent = text;
-      }
-    }
-
-    requestAnimationFrame(step);
   }
 
   // ---- Haptic feedback (mobile vibration) ----
@@ -587,6 +533,73 @@ document.addEventListener('DOMContentLoaded', function () {
       applySiteGalleryFilter('all');
     });
   }
+
+  // ---- Photo viewer: click or tap a project photo to see all of it ----
+  function initPhotoViewer(tiles) {
+    if (!tiles.length || typeof window.HTMLDialogElement !== 'function') return;
+
+    var viewer = document.createElement('dialog');
+    viewer.className = 'photo-viewer';
+    viewer.setAttribute('aria-label', 'Project photo');
+    viewer.innerHTML = '<img alt="" decoding="async">' +
+      '<div class="photo-viewer-bar">' +
+        '<div aria-live="polite"><p class="photo-viewer-title"></p><p class="photo-viewer-meta"></p></div>' +
+        '<div class="photo-viewer-actions">' +
+          '<button type="button" data-step="-1">Previous</button>' +
+          '<button type="button" data-step="1">Next</button>' +
+          '<button type="button" data-close>Close</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(viewer);
+
+    var viewerImg = viewer.querySelector('img');
+    var current = null;
+
+    function show(tile) {
+      var img = tile.querySelector('img');
+      current = tile;
+      // The viewer is up to 1100px wide, so let the browser pick from the tile's own sources.
+      viewerImg.removeAttribute('srcset');
+      viewerImg.width = img.getAttribute('width');
+      viewerImg.height = img.getAttribute('height');
+      viewerImg.alt = img.alt;
+      viewerImg.sizes = '(max-width: 1124px) 100vw, 1100px';
+      viewerImg.srcset = img.srcset;
+      viewerImg.src = img.getAttribute('src');
+      viewer.querySelector('.photo-viewer-title').textContent = tile.querySelector('.g-title').textContent;
+      viewer.querySelector('.photo-viewer-meta').textContent = tile.querySelector('.g-meta').textContent;
+    }
+
+    function step(by) {
+      // Stay inside the filter the visitor picked.
+      var shown = Array.prototype.filter.call(tiles, function (tile) { return !tile.hidden; });
+      show(shown[(shown.indexOf(current) + by + shown.length) % shown.length]);
+    }
+
+    tiles.forEach(function (tile) {
+      var open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'g-open';
+      open.setAttribute('aria-label', 'View larger photo: ' + tile.querySelector('.g-title').textContent);
+      open.addEventListener('click', function () {
+        show(tile);
+        viewer.showModal();
+      });
+      tile.appendChild(open);
+    });
+
+    viewer.addEventListener('click', function (event) {
+      var button = event.target.closest('button');
+      if (event.target === viewer || (button && button.hasAttribute('data-close'))) viewer.close();
+      else if (button) step(Number(button.getAttribute('data-step')));
+    });
+    viewer.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowLeft') step(-1);
+      if (event.key === 'ArrowRight') step(1);
+    });
+  }
+
+  initPhotoViewer(galleryTiles);
 
   // ---- Active nav link highlighting (IntersectionObserver, zero layout thrash) ----
   var sections = document.querySelectorAll('section[id]');

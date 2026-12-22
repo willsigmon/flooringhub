@@ -65,7 +65,7 @@ describe("homepage leftover a11y + honest copy", () => {
   });
 
   it("treats leveling as prep, not a standalone product", () => {
-    assert.match(html, /not a standalone service listed on this site/);
+    assert.match(html, /not a standalone service/);
     assert.equal(html.includes("We provide full-pour leveling services"), false);
   });
 
