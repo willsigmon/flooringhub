@@ -45,7 +45,11 @@ test('service routes have unique search metadata, factual schema and discovery l
     for (const script of ['/lib/site-config.js', '/_vercel/insights/script.js', '/main.js']) {
       assert.equal(page.split(`src="${script}"`).length - 1, 1);
     }
-    assert.match(page, /href="\/#quote"[^>]+data-cta="hero-primary"/);
+    // Service pages open the estimate form with that service already chosen.
+    const formValue = { hardwood: 'hardwood', lvp: 'lvp', laminate: 'laminate', carpet: 'carpet', refinishing: 'refinish' }[source.split('/')[2]];
+    const estimate = formValue ? `/?service=${formValue}#quote` : '/#quote';
+    assert.ok(page.includes(`href="${estimate}" class="btn btn-primary" data-cta="hero-primary"`), `${source}: ${estimate}`);
+    if (formValue) assert.ok(read('index.html').includes(`<option value="${formValue}"`), `${source}: form offers ${formValue}`);
     assert.match(page, /href="tel:\+13305730370"[^>]+data-cta="hero-phone"/);
   }
 });

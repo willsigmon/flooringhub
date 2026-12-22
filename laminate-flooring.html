@@ -169,9 +169,9 @@
         <span></span><span></span><span></span>
       </button>
       <ul class="nav-links" id="navLinks">
-        <li><a href="/#process">Process</a></li>
         <li><a href="/services">Services</a></li>
         <li><a href="/#gallery">Work</a></li>
+        <li><a href="/#process">Process</a></li>
         <li><a href="/#about">About</a></li>
         <li><a href="/#testimonials">Reviews</a></li>
         <li><a href="/#faq">FAQ</a></li>
@@ -183,11 +183,11 @@
   <section class="hero" id="hero">
     <div class="hero-grid">
       <div class="hero-copy">
-        <nav aria-label="Breadcrumb" class="hero-sub"><a href="/" class="btn btn-outline-light">Home</a> / <a href="/services" class="btn btn-outline-light">Services</a> / <span aria-current="page">Laminate Flooring Installation</span></nav>
+        <nav aria-label="Breadcrumb" class="breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/services">Services</a><span aria-hidden="true">/</span><span aria-current="page">Laminate Flooring Installation</span></nav>
         <h1 class="hero-title">Laminate Flooring Installation</h1>
-        <p class="hero-sub">Flooring Hub installs laminate flooring in residential homes across Raleigh, Durham, Cary and the Triangle. Explore the white tile laminate project, then review samples in your own home with Tom Smith.</p>
+        <p class="hero-sub">Flooring Hub installs laminate in homes across Raleigh, Durham, Cary and the Triangle. You look at samples at home with Tom Smith, who oversees the whole job himself.</p>
         <div class="hero-actions">
-          <a href="/#quote" class="btn btn-primary" data-cta="hero-primary">Get a Free Estimate</a>
+          <a href="/?service=laminate#quote" class="btn btn-primary" data-cta="hero-primary">Get a free estimate</a>
           <a href="tel:+13305730370" class="btn btn-ghost" data-cta="hero-phone" data-config-phone="text">(330) 573-0370</a>
         </div>
       </div>
@@ -200,43 +200,74 @@
       </div>
     </div>
   </section>
-  <section class="section about" id="content">
-    <div class="container">
-      <p class="section-label">The service</p>
-      <h2 class="section-headline">What to consider for your project.</h2>
-      <div class="faq-list">
-        <div class="feature-card">
-          <div class="about-text"><h3>Laminate options and material selection</h3><p>The laminate range is described on the site as multi-layer flooring that resists impact, stains and fading. Flooring Hub features a white laminate tile installation as one example. At the material-selection stage, curated samples help you see how an option interacts with the light and furniture in your home.</p></div>
+  <section class="section" id="content">
+    <div class="container service-detail">
+      <div class="service-detail-text">
+        <h2 class="section-headline">What to know about laminate.</h2>
+        <div class="why-list">
+          <div class="why-item">
+            <h3>Built in layers</h3>
+            <p>Laminate is multi-layer flooring that resists impact, stains and fading. The floor on this page is a white tile look in a Raleigh home.</p>
+          </div>
+          <div class="why-item">
+            <h3>See samples at home</h3>
+            <p>Look at samples in your own rooms, in your own light and next to your furniture, before you choose.</p>
+          </div>
+          <div class="why-item">
+            <h3>Prep, cleanup and a walkthrough</h3>
+            <p>If your subfloor needs leveling, it is included in the prep. After cleanup, you and Tom check the edges, transitions and finish together.</p>
+          </div>
         </div>
-        <div class="feature-card">
-          <div class="about-text"><h3>Compare the Raleigh before and after</h3><p>The homepage includes a before-and-after view of the Raleigh laminate tile installation, showing the old floor and the installed laminate. The same white tile project appears in the gallery. Use those views as a starting point for explaining the appearance you want during your consultation.</p></div>
+        <p class="service-related">Still deciding? Compare <a href="/services/lvp">luxury vinyl plank</a> and <a href="/services/hardwood">hardwood</a>.</p>
+      </div>
+      <div class="service-detail-photos">
+        <div class="service-photos">
+          <div class="ba-slider" data-ba style="--ba-pos: 50%;">
+            <img class="ba-img ba-after"
+                 src="/assets/laminate-after-1024w.webp"
+                 srcset="/assets/laminate-after-640w.webp 640w, /assets/laminate-after-1024w.webp 1024w, /assets/laminate-after-1600w.webp 1600w"
+                 sizes="(max-width: 900px) 92vw, 45vw"
+                 width="1024" height="768"
+                 alt="After: installed laminate flooring" loading="lazy" decoding="async">
+            <div class="ba-before-wrap">
+              <img class="ba-img ba-before"
+                   src="/assets/laminate-before-1024w.webp"
+                   srcset="/assets/laminate-before-640w.webp 640w, /assets/laminate-before-1024w.webp 1024w, /assets/laminate-before-1600w.webp 1600w"
+                   sizes="(max-width: 900px) 92vw, 45vw"
+                   width="1024" height="768"
+                   alt="Before: old floor" loading="lazy" decoding="async">
+            </div>
+            <div class="ba-handle" role="slider" tabindex="0" aria-label="Drag to reveal before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+              <div class="ba-handle-line"></div>
+              <div class="ba-handle-knob">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/><polyline points="9 18 15 12 9 6" transform="translate(6 0)"/></svg>
+              </div>
+            </div>
+            <span class="ba-label ba-label-before">Before</span>
+            <span class="ba-label ba-label-after">After</span>
+          </div>
+          <p class="service-photo-note">The same Raleigh room before and after. Drag to compare.</p>
         </div>
-        <div class="feature-card">
-          <div class="about-text"><h3>From subfloor preparation to transitions</h3><p>Tom assesses the space and provides a quote at the in-home consultation. Leveling is included in installation prep if the subfloor needs it, rather than sold as a separate service. Installation is followed by cleanup and a walkthrough that checks edges, transitions and finishes.</p></div>
-        </div>
+        <p class="service-photo-note"><a href="/#gallery">See all project photos</a></p>
       </div>
     </div>
   </section>
-  <section class="section about" id="related">
+  <section class="section service-area service-detail-area" id="service-area">
     <div class="container">
-      <p class="section-label">Explore your options</p>
-      <h2 class="section-headline">More detail before you decide.</h2>
-<div class="about-text"><p>View the <a href="/#proof">laminate before-and-after comparison</a>. You can also compare <a href="/services/lvp">luxury vinyl plank</a> or <a href="/services/hardwood">natural hardwood</a>.</p><p><a href="/#gallery">View Flooring Hub project photos</a> or <a href="/services">compare all five flooring services</a>.</p></div>
-    </div>
-  </section>
-  <section class="section service-area" id="service-area">
-    <div class="container">
-      <p class="section-label">Service area</p>
       <h2 class="section-headline">Raleigh, Durham, Cary and the Triangle.</h2>
-<div class="area-text"><p>Flooring Hub serves residential homes in Raleigh, Durham and Cary, along with the other Triangle communities listed below. The in-home consultation lets you discuss your flooring project with Tom in the space where the work will happen.</p><ul class="area-list"><li>Raleigh</li><li>Durham</li><li>Chapel Hill</li><li>Cary</li><li>Apex</li><li>Garner</li><li>Clayton</li><li>Fuquay-Varina</li><li>Wake Forest</li><li>Holly Springs</li><li>Pittsboro</li><li>Hillsborough</li><li>Zebulon</li></ul><p class="area-note">Nearby but outside this list? <a href="tel:+13305730370" data-config-phone>Call Tom to confirm coverage</a>. See the <a href="/#service-area">service-area map</a> for a Triangle overview.</p></div>
+      <div class="area-text">
+        <p>Flooring Hub works in homes in these towns.</p>
+        <ul class="area-list area-list--wide"><li>Raleigh</li><li>Durham</li><li>Chapel Hill</li><li>Cary</li><li>Apex</li><li>Garner</li><li>Clayton</li><li>Fuquay-Varina</li><li>Wake Forest</li><li>Holly Springs</li><li>Pittsboro</li><li>Hillsborough</li><li>Zebulon</li></ul>
+        <p class="area-note">Close by but not listed? <a href="tel:+13305730370" data-config-phone>Call Tom</a> and ask, or see the <a href="/#service-area">service-area map</a>.</p>
+      </div>
     </div>
   </section>
   <section class="cta-banner" id="quote">
     <div class="container">
       <div class="cta-content">
         <h2>Start with a free in-home estimate.</h2>
-        <p>Tell Tom which flooring service you are considering and describe your project.</p>
-        <a href="/#quote" class="btn btn-light" data-cta="cta-banner">Request a Free Estimate</a>
+        <p>Tell Tom about your laminate project and he will get in touch to set up a visit.</p>
+        <a href="/?service=laminate#quote" class="btn btn-light" data-cta="cta-banner">Get a free estimate</a>
       </div>
     </div>
   </section>
@@ -288,6 +319,14 @@
       </div>
     </div>
   </footer>
+  <div class="mobile-cta" id="mobileCta">
+    <a href="tel:+13305730370" class="mobile-cta-btn mobile-cta-call" data-cta="mobile-call" data-config-phone>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      Call Tom
+    </a>
+    <a href="/?service=laminate#quote" class="mobile-cta-btn mobile-cta-estimate" data-cta="mobile-free-estimate">Free Estimate</a>
+  </div>
+
   <script src="/lib/nav-a11y.js"></script>
   <script src="/main.js"></script>
 </body>
