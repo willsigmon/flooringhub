@@ -95,3 +95,4 @@ Every coding session — agent or human — runs this loop:
    an hour, add the lesson to this file in the same session — one bullet under
    the right section, committed to git. That's how this file gets good.
    That's how it stays good.
+   - Check a new gallery photo against the ones already there (`md5sum assets/*-1024w.webp`). `cary-hallway` and `refinish-cary` are the same picture, and the site once showed it twice under two captions.
