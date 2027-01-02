@@ -23,6 +23,7 @@ async function run() {
     deliveries++;
     return { ok: true, status: 200, text: async () => '{"success":true}' };
   };
+  console.info = () => {};
   const targets = workerData.map(root => ({
     core: require(path.join(root, 'lib/lead-core')),
     handler: require(path.join(root, 'api/lead'))
