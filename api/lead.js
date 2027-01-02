@@ -23,6 +23,7 @@ const {
   classifyDeliveryError,
   deliveryStatusCode
 } = require('../lib/lead-public-response');
+const { RESEND_USER_AGENT, getDeliveryConfig } = require('../lib/lead-delivery-config');
 const { isSyncConfigured, createJobberRequest } = require('../lib/jobber-client');
 
 // Tom confirmed this recipient on October 2, 2026. Old destination env vars
@@ -32,6 +33,23 @@ const OUTBOUND_TIMEOUT_MS = 8000;
 // FormSubmit answers server-side posts slowly (35-90s observed Dec 1, 2026),
 // so the 8s default aborted every lead. Give it most of the function budget.
 const FORMSUBMIT_TIMEOUT_MS = 50000;
+const RESEND_RETRY_DELAY_MS = 1000;
+const RESEND_MAX_RETRY_DELAY_MS = 3000;
+
+// Attaches fields that are safe to log. Provider messages can echo customer
+// addresses, so they stay on error.message and are never logged.
+function deliveryError(message, { status, reason, retryable = false, retryDelayMs } = {}) {
+  const error = new Error(message);
+  error.status = status;
+  error.reason = reason;
+  error.retryable = retryable;
+  error.retryDelayMs = retryDelayMs;
+  return error;
+}
+
+function safeReason(value, fallback) {
+  return typeof value === 'string' && /^[A-Za-z_]{1,60}$/.test(value) ? value : fallback;
+}
 
 async function verifyTurnstile(token, clientIp) {
   const secret = (process.env.TURNSTILE_SECRET_KEY || '').trim();
@@ -70,14 +88,61 @@ async function verifyTurnstile(token, clientIp) {
   }
 }
 
-async function sendEmail(payload) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const fromEmail = process.env.LEAD_FROM_EMAIL || process.env.RESEND_FROM_EMAIL;
-  const toEmail = LEAD_RECIPIENT;
+async function postToResend(apiKey, email, idempotencyKey) {
+  const headers = {
+    Authorization: `Bearer ${apiKey}`,
+    'Content-Type': 'application/json',
+    'User-Agent': RESEND_USER_AGENT
+  };
+  if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
 
-  if (!apiKey || !fromEmail) {
-    return { skipped: true };
+  let response;
+  let responseText;
+  try {
+    response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(email),
+      signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS)
+    });
+    responseText = await response.text();
+  } catch (error) {
+    const reason = error && error.name === 'TimeoutError' ? 'timeout' : 'network_error';
+    throw deliveryError('Resend request failed.', { reason, retryable: true });
   }
+
+  if (response.ok) return;
+
+  const body = safeJsonParse(responseText) || {};
+  const { status } = response;
+  const reason = safeReason(body.name, 'rejected');
+  const retryAfter = Number(response.headers && response.headers.get && response.headers.get('retry-after'));
+  const error = deliveryError(responseText || 'Resend request failed.', {
+    status,
+    reason,
+    // Quota errors share 429 with rate limiting but last until the quota resets.
+    retryable: status >= 500 ||
+      (status === 429 && !/quota/.test(reason)) ||
+      reason === 'concurrent_idempotent_requests',
+    retryDelayMs: retryAfter > 0 ? Math.min(retryAfter * 1000, RESEND_MAX_RETRY_DELAY_MS) : undefined
+  });
+  error.invalidReplyTo = status === 422 && /reply_to/.test(String(body.message || ''));
+  throw error;
+}
+
+async function postToResendWithRetry(apiKey, email, idempotencyKey) {
+  try {
+    await postToResend(apiKey, email, idempotencyKey);
+  } catch (error) {
+    // Without an idempotency key a retry could email Tom twice.
+    if (!error.retryable || !idempotencyKey) throw error;
+    await new Promise(resolve => setTimeout(resolve, error.retryDelayMs || RESEND_RETRY_DELAY_MS));
+    await postToResend(apiKey, email, idempotencyKey);
+  }
+}
+
+async function sendEmail(payload, { apiKey, fromEmail }) {
+  const toEmail = LEAD_RECIPIENT;
 
   const safeFirstName = escapeHtml(payload.firstName);
   const safeLastName = escapeHtml(payload.lastName);
@@ -88,25 +153,24 @@ async function sendEmail(payload) {
   const safeUtm = escapeHtml(JSON.stringify(payload.utm || {}));
   const subjectService = payload.service ? String(payload.service).replace(/[\r\n]+/g, ' ').slice(0, 120) : 'General Inquiry';
 
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      from: fromEmail,
-      to: [toEmail],
-      reply_to: payload.email,
-      subject: `New Flooring Hub Lead: ${subjectService}`,
-      html: `<p><strong>Name:</strong> ${safeFirstName} ${safeLastName}</p><p><strong>Email:</strong> ${safeEmail}</p><p><strong>Phone:</strong> ${safePhone}</p><p><strong>Service:</strong> ${safeService}</p><p><strong>Project details:</strong> ${safeDetails}</p><p><strong>UTM:</strong> ${safeUtm}</p>`
-    }),
-    signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS)
-  });
+  const email = {
+    from: fromEmail,
+    to: [toEmail],
+    reply_to: payload.email,
+    subject: `New Flooring Hub Lead: ${subjectService}`,
+    html: `<p><strong>Name:</strong> ${safeFirstName} ${safeLastName}</p><p><strong>Email:</strong> ${safeEmail}</p><p><strong>Phone:</strong> ${safePhone}</p><p><strong>Service:</strong> ${safeService}</p><p><strong>Project details:</strong> ${safeDetails}</p><p><strong>UTM:</strong> ${safeUtm}</p>`
+  };
+  const idempotencyKey = payload.id ? `lead/${payload.id}` : undefined;
 
-  const responseText = await response.text();
-  if (!response.ok) {
-    throw new Error(responseText || 'Resend request failed.');
+  try {
+    await postToResendWithRetry(apiKey, email, idempotencyKey);
+  } catch (error) {
+    if (!error.invalidReplyTo) throw error;
+    // The form accepts some addresses Resend refuses. Deliver the lead anyway;
+    // the address is still in the body. A changed body needs a new key.
+    delete email.reply_to;
+    console.warn('[lead] Resend refused reply_to; sending without it', { leadId: payload.id });
+    await postToResendWithRetry(apiKey, email, idempotencyKey && `${idempotencyKey}/no-reply-to`);
   }
 
   return { ok: true };
@@ -162,7 +226,7 @@ async function postToFormSubmit(payload) {
   }
 
   if (!response.ok) {
-    throw new Error(responseBody.message || `FormSubmit request failed: ${response.status}`);
+    throw deliveryError(responseBody.message || `FormSubmit request failed: ${response.status}`, { status: response.status, reason: 'rejected' });
   }
 
   if (String(responseBody.success).toLowerCase() !== 'true') {
@@ -173,16 +237,21 @@ async function postToFormSubmit(payload) {
       throw activationError;
     }
 
-    throw new Error(message);
+    throw deliveryError(message, { status: response.status, reason: 'rejected' });
   }
 
   return { ok: true, response: responseBody };
 }
 
 async function deliverLead(payload) {
-  const emailResult = await sendEmail(payload);
-  if (!emailResult.skipped) {
+  const config = getDeliveryConfig();
+  if (config.provider === 'resend') {
+    await sendEmail(payload, config);
     return { ok: true, name: 'resend' };
+  }
+
+  if (config.missing.length === 1) {
+    console.warn('[lead] Resend is partly configured; using FormSubmit', { missing: config.missing[0] });
   }
 
   // Existing no-secret email route. Do not report success until accepted;
@@ -283,10 +352,19 @@ async function handler(req, res) {
       id: `lead_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`
     };
 
+    const leadId = normalizedPayload.id;
     try {
-      await deliverLead(normalizedPayload);
+      const delivery = await deliverLead(normalizedPayload);
+      console.info('[lead] delivered', { leadId, provider: delivery.name });
     } catch (integrationError) {
       const kind = classifyDeliveryError(integrationError);
+      const failure = integrationError || {};
+      console.error('[lead] delivery failed', {
+        leadId,
+        provider: getDeliveryConfig().provider,
+        status: failure.status,
+        reason: failure.reason || safeReason(failure.code || failure.name, 'unknown')
+      });
       return jsonResponse(res, deliveryStatusCode(kind), publicLeadFailure(kind));
     }
 

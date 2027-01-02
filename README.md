@@ -44,9 +44,22 @@ This checkout has no `site/` directory. Serve the root HTML files directly.
 
 ## Lead delivery
 
-`/api/lead` sends valid inquiries only to `tsmith@flooringhubnc.com`, as confirmed by Tom on October 2, 2026. It uses Resend if `RESEND_API_KEY` and `LEAD_FROM_EMAIL` (or `RESEND_FROM_EMAIL`) are configured; otherwise it uses the existing FormSubmit email route for that recipient. A configured Resend failure is reported rather than silently switching providers. Legacy webhook, recipient and FormSubmit endpoint overrides are ignored. Duplicate suppression records a lead only after delivery succeeds, so a failed send can be retried.
+`/api/lead` sends valid inquiries only to `tsmith@flooringhubnc.com`, as confirmed by Tom on October 2, 2026. It uses Resend if `RESEND_API_KEY` and `LEAD_FROM_EMAIL` (or `RESEND_FROM_EMAIL`) are configured; otherwise it uses the existing FormSubmit email route for that recipient. A configured Resend failure is reported rather than silently switching providers. `/api/lead` retries a rate limit, server error or network failure once with the same idempotency key, and resends without the reply-to header if Resend refuses the visitor's address (the address stays in the body). Legacy webhook, recipient and FormSubmit endpoint overrides are ignored. Duplicate suppression records a lead only after delivery succeeds, so a failed send can be retried.
 
-Production delivery/activation must be verified in an approved environment; changing provider setup or credentials is separate work. Local tests mock all provider requests and send no messages. Google analytics/advertising tags are removed; Vercel analytics, Google Fonts and the embedded map remain.
+Vercel function logs record `[lead] delivered` or `[lead] delivery failed` with the provider, lead id, HTTP status and error name, and no customer details. `[lead] Resend is partly configured` means only one of the two vars is set.
+
+Local tests mock all provider requests and send no messages. Google analytics/advertising tags are removed; Vercel analytics, Google Fonts and the embedded map remain.
+
+### Switching to Resend
+
+1. Choose a sender domain and confirm it shows `verified` at https://resend.com/domains. The domain in the sender address must match it exactly. `resend.dev` cannot deliver to Tom.
+2. Create a Resend API key with sending access, limited to that domain.
+3. Check the values without sending email. Put `RESEND_API_KEY` and `LEAD_FROM_EMAIL` (for example `Flooring Hub <leads@your-domain>`) in a gitignored `.env.local`, run `node --env-file=.env.local scripts/check-lead-config.js`, then delete the file. With a sending-only key the script confirms the key works and that a Resend DKIM record exists, so step 1 still matters.
+4. Set both vars for Production in Vercel. `LEAD_FROM_EMAIL` wins over `RESEND_FROM_EMAIL`. Leave `TURNSTILE_SECRET_KEY` unset, because the form sends no Turnstile token.
+5. Redeploy production. Vercel applies env changes only to new deployments.
+6. With Tom's agreement, submit one real request. Confirm `[lead] delivered` shows `provider: 'resend'`, Resend shows the email as delivered, and Tom has it in his inbox. Replying should address the visitor.
+
+To roll back, remove `RESEND_API_KEY` from Production and redeploy. Leads then go through FormSubmit again. A valid submission on a preview deployment also emails Tom.
 
 ## Jobber
 
